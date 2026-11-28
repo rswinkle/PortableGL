@@ -510,7 +510,7 @@ PGL_UNSAFE
     This replaces the old portablegl_unsafe.h
     It turns off all error checking and debug message/logging the same way
     NDEBUG turns off assert(). By default PGL is a GL_DEBUG_CONTEXT with
-    GL_DEBUG_OUTPUT on and a default callback function printing to stdout.
+    GL_DEBUG_OUTPUT on and a default callback function printing to stderr.
     glGetIntegerv(GL_CONTEXT_FLAGS) returns GL_CONTEXT_FLAG_DEBUG_BIT (0 if
     PGL_UNSAFE). You can use Enable/Disable and DebugMessageCallback to turn
     it on/off or use your own callback function like normal.
