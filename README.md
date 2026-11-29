@@ -5,14 +5,17 @@ PortableGL
 [![GitHub release](https://img.shields.io/github/v/release/rswinkle/PortableGL)](https://github.com/rswinkle/PortableGL/releases)
 [![Homebrew](https://img.shields.io/homebrew/v/portablegl)](https://formulae.brew.sh/formula/portablegl)
 
-Shader Workshop Announcement
-============================
-![PGL Shadertoy](media/screenshots/shader_workshop_minkowski_madness.png)
-![PGL Shadertoy](media/screenshots/shader_workshop_video_greenscreen.png)
+Announcements
+=============
 
-If you'd like to support PortableGL development or are interested in shader art
-(or ideally both) check it out
-[here](https://rswinkle.itch.io/shader-workshop)
+New [Patreon](https://www.patreon.com/cw/RobertWinkler) to support all my work including PortableGL. Still very new but I
+hope to flesh it out over time.
+
+![Shader Workshop](https://shaderworkshop.com/screenshots/tileable_water_caustic_speed_graph.png)
+
+[Shader Workshop](https://shaderworkshop.com) 0.8.1 was released a couple months ago and made free to download shortly after that.
+If you want to support PortableGL with a one time payment and actually get something tangible for it, purchasing Shader Workshop is the
+best way to do that.
 
 ---
 
