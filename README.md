@@ -17,6 +17,8 @@ hope to flesh it out over time.
 If you want to support PortableGL with a one time payment and actually get something tangible for it, purchasing Shader Workshop is the
 best way to do that.
 
+[Subscribe to PortableGL updates](https://599d118d.sibforms.com/serve/MUIFAEfoxS91ZGdKYlViw0XDGCJWz0uMwXQoQEOqSJpaMimAKj3I1xoKLDMx8SlSIlU8E2tIbmW-owknGlibhc1tCNv7GXtCL8FVI-cKi5MuTpWw1AsXph3oVZbDmNVwzfUTSNDkDHfaNSv_m74DbQ7UxsCsNqvZQe1NqYC4CG4jF8ShEXCoN2CEpsWz7G_mnZMoDBmYVgwr3IAmJA==). Get emails about each new release and any other major news.
+
 ---
 
 ***"Because of the nature of Moore's law, anything that an extremely clever graphics programmer can do at one point can be replicated by a merely competent programmer some number of years later."*** -John Carmack
