@@ -1,3 +1,34 @@
+0.101.0
+=======
+
+## desktop g++ -O2
+Running 18 tests...
+points_perf: 1432.254 FPS
+pointsize_perf: 2323.420 FPS
+lines_perf: 497.265 FPS
+lines8_perf: 91.374 FPS
+lines16_perf: 45.102 FPS
+triangles_perf: 48.980 FPS
+tri_interp_perf: 51.993 FPS
+tri_clipxy_perf: 1275.510 FPS
+tri_clipz_perf: 300.729 FPS
+tri_clipxyz_perf: 559.519 FPS
+tri_asm_perf: 799.840 FPS
+blend_perf: 412.882 FPS
+tex_nearest_perf: 85.157 FPS
+tex_linear_perf: 54.389 FPS
+drawframe_tex_nearest_perf: 134.698 FPS
+drawframe_tex_linear_perf: 71.505 FPS
+drawgeometry_tex_nearest_perf: 109.963 FPS
+drawgeometry_tex_linear_perf: 61.573 FPS
+
+real	2m28.528s
+user	2m26.259s
+sys	0m0.805s
+
+
+
+
 0.100.0
 =======
 
