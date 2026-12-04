@@ -8,16 +8,17 @@ PortableGL
 Announcements
 =============
 
-New [Patreon](https://www.patreon.com/cw/RobertWinkler) to support all my work including PortableGL. Still very new but I
-hope to flesh it out over time.
-
 ![Shader Workshop](https://shaderworkshop.com/screenshots/tileable_water_caustic_speed_graph.png)
 
 [Shader Workshop](https://shaderworkshop.com) 0.8.1 was released a couple months ago and made free to download shortly after that.
 If you want to support PortableGL with a one time payment and actually get something tangible for it, purchasing Shader Workshop is the
 best way to do that.
 
+New [Patreon](https://www.patreon.com/cw/RobertWinkler) to support all my work including PortableGL. Still very new but I
+hope to flesh it out over time.
+
 [Subscribe to PortableGL updates](https://599d118d.sibforms.com/serve/MUIFAEfoxS91ZGdKYlViw0XDGCJWz0uMwXQoQEOqSJpaMimAKj3I1xoKLDMx8SlSIlU8E2tIbmW-owknGlibhc1tCNv7GXtCL8FVI-cKi5MuTpWw1AsXph3oVZbDmNVwzfUTSNDkDHfaNSv_m74DbQ7UxsCsNqvZQe1NqYC4CG4jF8ShEXCoN2CEpsWz7G_mnZMoDBmYVgwr3IAmJA==). Get emails about each new release and any other major news.
+It'll very likely 1 email a month or less considering how frequently I have news. The "Monthly Digest" list is explicitly 1 email a month covering news about all my projects.
 
 ---
 
