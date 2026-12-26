@@ -9,32 +9,32 @@ ifndef verbose
 endif
 
 ifeq ($(config),debug)
-  perf_tests_config = debug
-  perf_tests_small_tex_config = debug
-  skybox_clipping_config = debug
   line_testing_config = debug
   math_testing_config = debug
   minimal_pgl_config = debug
+  perf_tests_config = debug
+  perf_tests_small_tex_config = debug
   run_tests_config = debug
-  run_tests_rgb565_config = debug
+  run_tests_clamp_border_config = debug
   run_tests_d16_config = debug
   run_tests_d16_no_stencil_config = debug
-  run_tests_clamp_border_config = debug
   run_tests_no_depth_no_stencil_config = debug
+  run_tests_rgb565_config = debug
+  skybox_clipping_config = debug
 
 else ifeq ($(config),release)
-  perf_tests_config = release
-  perf_tests_small_tex_config = release
-  skybox_clipping_config = release
   line_testing_config = release
   math_testing_config = release
   minimal_pgl_config = release
+  perf_tests_config = release
+  perf_tests_small_tex_config = release
   run_tests_config = release
-  run_tests_rgb565_config = release
+  run_tests_clamp_border_config = release
   run_tests_d16_config = release
   run_tests_d16_no_stencil_config = release
-  run_tests_clamp_border_config = release
   run_tests_no_depth_no_stencil_config = release
+  run_tests_rgb565_config = release
+  skybox_clipping_config = release
 
 else
   $(error "invalid configuration $(config)")
@@ -45,24 +45,6 @@ PROJECTS := perf_tests perf_tests_small_tex skybox_clipping line_testing math_te
 .PHONY: all clean help $(PROJECTS) 
 
 all: $(PROJECTS)
-
-perf_tests:
-ifneq (,$(perf_tests_config))
-	@echo "==== Building perf_tests ($(perf_tests_config)) ===="
-	@${MAKE} --no-print-directory -C . -f perf_tests.make config=$(perf_tests_config)
-endif
-
-perf_tests_small_tex:
-ifneq (,$(perf_tests_small_tex_config))
-	@echo "==== Building perf_tests_small_tex ($(perf_tests_small_tex_config)) ===="
-	@${MAKE} --no-print-directory -C . -f perf_tests_small_tex.make config=$(perf_tests_small_tex_config)
-endif
-
-skybox_clipping:
-ifneq (,$(skybox_clipping_config))
-	@echo "==== Building skybox_clipping ($(skybox_clipping_config)) ===="
-	@${MAKE} --no-print-directory -C . -f skybox_clipping.make config=$(skybox_clipping_config)
-endif
 
 line_testing:
 ifneq (,$(line_testing_config))
@@ -82,16 +64,28 @@ ifneq (,$(minimal_pgl_config))
 	@${MAKE} --no-print-directory -C . -f minimal_pgl.make config=$(minimal_pgl_config)
 endif
 
+perf_tests:
+ifneq (,$(perf_tests_config))
+	@echo "==== Building perf_tests ($(perf_tests_config)) ===="
+	@${MAKE} --no-print-directory -C . -f perf_tests.make config=$(perf_tests_config)
+endif
+
+perf_tests_small_tex:
+ifneq (,$(perf_tests_small_tex_config))
+	@echo "==== Building perf_tests_small_tex ($(perf_tests_small_tex_config)) ===="
+	@${MAKE} --no-print-directory -C . -f perf_tests_small_tex.make config=$(perf_tests_small_tex_config)
+endif
+
 run_tests:
 ifneq (,$(run_tests_config))
 	@echo "==== Building run_tests ($(run_tests_config)) ===="
 	@${MAKE} --no-print-directory -C . -f run_tests.make config=$(run_tests_config)
 endif
 
-run_tests_rgb565:
-ifneq (,$(run_tests_rgb565_config))
-	@echo "==== Building run_tests_rgb565 ($(run_tests_rgb565_config)) ===="
-	@${MAKE} --no-print-directory -C . -f run_tests_rgb565.make config=$(run_tests_rgb565_config)
+run_tests_clamp_border:
+ifneq (,$(run_tests_clamp_border_config))
+	@echo "==== Building run_tests_clamp_border ($(run_tests_clamp_border_config)) ===="
+	@${MAKE} --no-print-directory -C . -f run_tests_clamp_border.make config=$(run_tests_clamp_border_config)
 endif
 
 run_tests_d16:
@@ -106,31 +100,37 @@ ifneq (,$(run_tests_d16_no_stencil_config))
 	@${MAKE} --no-print-directory -C . -f run_tests_d16_no_stencil.make config=$(run_tests_d16_no_stencil_config)
 endif
 
-run_tests_clamp_border:
-ifneq (,$(run_tests_clamp_border_config))
-	@echo "==== Building run_tests_clamp_border ($(run_tests_clamp_border_config)) ===="
-	@${MAKE} --no-print-directory -C . -f run_tests_clamp_border.make config=$(run_tests_clamp_border_config)
-endif
-
 run_tests_no_depth_no_stencil:
 ifneq (,$(run_tests_no_depth_no_stencil_config))
 	@echo "==== Building run_tests_no_depth_no_stencil ($(run_tests_no_depth_no_stencil_config)) ===="
 	@${MAKE} --no-print-directory -C . -f run_tests_no_depth_no_stencil.make config=$(run_tests_no_depth_no_stencil_config)
 endif
 
+run_tests_rgb565:
+ifneq (,$(run_tests_rgb565_config))
+	@echo "==== Building run_tests_rgb565 ($(run_tests_rgb565_config)) ===="
+	@${MAKE} --no-print-directory -C . -f run_tests_rgb565.make config=$(run_tests_rgb565_config)
+endif
+
+skybox_clipping:
+ifneq (,$(skybox_clipping_config))
+	@echo "==== Building skybox_clipping ($(skybox_clipping_config)) ===="
+	@${MAKE} --no-print-directory -C . -f skybox_clipping.make config=$(skybox_clipping_config)
+endif
+
 clean:
-	@${MAKE} --no-print-directory -C . -f perf_tests.make clean
-	@${MAKE} --no-print-directory -C . -f perf_tests_small_tex.make clean
-	@${MAKE} --no-print-directory -C . -f skybox_clipping.make clean
 	@${MAKE} --no-print-directory -C . -f line_testing.make clean
 	@${MAKE} --no-print-directory -C . -f math_testing.make clean
 	@${MAKE} --no-print-directory -C . -f minimal_pgl.make clean
+	@${MAKE} --no-print-directory -C . -f perf_tests.make clean
+	@${MAKE} --no-print-directory -C . -f perf_tests_small_tex.make clean
 	@${MAKE} --no-print-directory -C . -f run_tests.make clean
-	@${MAKE} --no-print-directory -C . -f run_tests_rgb565.make clean
+	@${MAKE} --no-print-directory -C . -f run_tests_clamp_border.make clean
 	@${MAKE} --no-print-directory -C . -f run_tests_d16.make clean
 	@${MAKE} --no-print-directory -C . -f run_tests_d16_no_stencil.make clean
-	@${MAKE} --no-print-directory -C . -f run_tests_clamp_border.make clean
 	@${MAKE} --no-print-directory -C . -f run_tests_no_depth_no_stencil.make clean
+	@${MAKE} --no-print-directory -C . -f run_tests_rgb565.make clean
+	@${MAKE} --no-print-directory -C . -f skybox_clipping.make clean
 
 help:
 	@echo "Usage: make [config=name] [target]"
@@ -142,17 +142,17 @@ help:
 	@echo "TARGETS:"
 	@echo "   all (default)"
 	@echo "   clean"
-	@echo "   perf_tests"
-	@echo "   perf_tests_small_tex"
-	@echo "   skybox_clipping"
 	@echo "   line_testing"
 	@echo "   math_testing"
 	@echo "   minimal_pgl"
+	@echo "   perf_tests"
+	@echo "   perf_tests_small_tex"
 	@echo "   run_tests"
-	@echo "   run_tests_rgb565"
+	@echo "   run_tests_clamp_border"
 	@echo "   run_tests_d16"
 	@echo "   run_tests_d16_no_stencil"
-	@echo "   run_tests_clamp_border"
 	@echo "   run_tests_no_depth_no_stencil"
+	@echo "   run_tests_rgb565"
+	@echo "   skybox_clipping"
 	@echo ""
 	@echo "For more information, see https://github.com/premake/premake-core/wiki"
