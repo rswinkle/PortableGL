@@ -91,19 +91,17 @@ struct mat4;
 #define RSW_SILENT_WARNINGS RSW_ENABLE
 
 #               if RSW_SILENT_WARNINGS == RSW_ENABLE
-//#                       if RSW_COMPILER & RSW_COMPILER_GCC
-#                       if defined(__GNUC__) || defined(__MINGW32__)
-#                               pragma GCC diagnostic push
-#                               pragma GCC diagnostic ignored "-Wpedantic"
-#                               pragma GCC diagnostic ignored "-Wgnu-anonymous-struct"
-#                               pragma GCC diagnostic ignored "-Wnested-anon-types"
-//#                       elif RSW_COMPILER & RSW_COMPILER_CLANG
-#                         elif defined(__clang__)
+//#                       if RSW_COMPILER & RSW_COMPILER_CLANG
+#                       if defined(__clang__)
 #                               pragma clang diagnostic push
 #                               pragma clang diagnostic ignored "-Wgnu-anonymous-struct"
 #                               pragma clang diagnostic ignored "-Wnested-anon-types"
+//#                       elif RSW_COMPILER & RSW_COMPILER_GCC
+#                       elif defined(__GNUC__) || defined(__MINGW32__)
+#                               pragma GCC diagnostic push
+#                               pragma GCC diagnostic ignored "-Wpedantic"
 //#                       elif RSW_COMPILER & RSW_COMPILER_VC
-#                         elif defined(_MSC_VER)
+#                       elif defined(_MSC_VER)
 #                               pragma warning(push)
 #                               pragma warning(disable: 4201)  // nonstandard extension used : nameless struct/union
 #                       endif
@@ -1892,12 +1890,12 @@ struct Plane
 int intersect_segment_plane(vec3 a, vec3 b, Plane p, float& t, vec3& q);
 
 #               if RSW_SILENT_WARNINGS == RSW_ENABLE
-//#                       if RSW_COMPILER & RSW_COMPILER_GCC
-#                       if defined(__GNUC__) || defined(__MINGW32__)
-#                               pragma GCC diagnostic pop
-//#                       elif RSW_COMPILER & RSW_COMPILER_CLANG
-#                       elif defined(__clang__)
+//#                       if RSW_COMPILER & RSW_COMPILER_CLANG
+#                       if defined(__clang__)
 #                               pragma clang diagnostic pop
+//#                       elif RSW_COMPILER & RSW_COMPILER_GCC
+#                       elif defined(__GNUC__) || defined(__MINGW32__)
+#                               pragma GCC diagnostic pop
 //#                       elif RSW_COMPILER & RSW_COMPILER_VC
 #                       elif defined(_MSC_VER)
 #                               pragma warning(pop)

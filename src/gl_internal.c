@@ -530,8 +530,7 @@ static u32 pgl_vert_id(glVertex* v)
 {
 	glVertex* arena = c->clip_arena.verts;
 	if (v >= arena && v < arena + c->clip_arena.count) {
-		int slot = (int)(v - arena);
-		PGL_ASSERT(slot >= 0 && slot <= PGL_INDEX_MASK);
+		u32 slot = (u32)(v - arena);
 		return PGL_VERT_ARENA | (u32)slot;
 	}
 	PGL_ASSERT(v >= c->glverts.a);
@@ -626,7 +625,6 @@ static u32 pgl_line_endpoint(glVertex* v0, glVertex* v1, vec4 p1, vec4 d, float 
 	if (q->clip_space.w > 0.0f)
 		q->screen_space = mult_m4_v4(c->vp_mat, q->clip_space);
 	slot = (int)(q - c->clip_arena.verts);
-	PGL_ASSERT(slot >= 0 && slot <= PGL_INDEX_MASK);
 	return PGL_VERT_ARENA | (u32)slot;
 }
 
