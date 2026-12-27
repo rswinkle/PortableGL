@@ -2159,7 +2159,7 @@ PGLDEF void glDrawElementsInstancedBaseInstance(GLenum mode, GLsizei count, GLen
 		return;
 
 	for (GLsizei instance = 0; instance < instancecount; ++instance) {
-		run_pipeline(mode, indices, count, instance, baseinstance, GL_TRUE);
+		run_pipeline(mode, indices, count, instance, baseinstance, type);
 	}
 }
 

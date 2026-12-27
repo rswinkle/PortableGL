@@ -7474,7 +7474,7 @@ static int fragment_processing(int x, int y, float z);
 static void draw_pixel(vec4 cf, int x, int y, float z, int do_frag_processing);
 // MRT-aware: depth/stencil once, then write gl_FragColor or gl_FragData[] to draw buffers
 static void draw_fragment(Shader_Builtins* b, int x, int y, int do_frag_processing);
-static void run_pipeline(GLenum mode, const GLvoid* indices, GLsizei count, GLsizei instance, GLuint base_instance, GLboolean use_elements);
+static void run_pipeline(GLenum mode, const GLvoid* indices, GLsizei count, GLsizei instance, GLuint base_instance, GLenum use_elems_type);
 
 static float calc_poly_offset(vec3 hp0, vec3 hp1, vec3 hp2);
 
@@ -7701,7 +7701,7 @@ static void do_vertex(glVertex_Attrib* v, int* enabled, int num_enabled, int i, 
 // When used for Draw*Elements* indices is either a byte offset of the first index or
 // an actual pointer to the array of indices depending on whether an ELEMENT_ARRAY_BUFFER is bound
 //
-// use_elems_type is either 0/false or one of GL_UNSIGNED_BYTE/SHORT/INT
+// use_elems_type is either 0/false or one of GL_UNSIGNED_[BYTE/SHORT/INT]
 // so used as a boolean and an enum
 static void vertex_stage(const GLvoid* indices, GLsizei count, GLsizei instance_id, GLuint base_instance, GLenum use_elems_type)
 {
@@ -7834,13 +7834,15 @@ static void draw_point(glVertex* vert, float poly_offset)
 	}
 }
 
-static void run_pipeline(GLenum mode, const GLvoid* indices, GLsizei count, GLsizei instance, GLuint base_instance, GLboolean use_elements)
+// use_elems_type is either 0/false/GL_FALSE or one of GL_UNSIGNED_[BYTE/SHORT/INT]
+// so used as a boolean and an enum
+static void run_pipeline(GLenum mode, const GLvoid* indices, GLsizei count, GLsizei instance, GLuint base_instance, GLenum use_elems_type)
 {
 	GLsizei i;
 
 	PGL_ASSERT(count <= PGL_MAX_VERTICES);
 
-	vertex_stage(indices, count, instance, base_instance, use_elements);
+	vertex_stage(indices, count, instance, base_instance, use_elems_type);
 
 	//fragment portion
 	if (mode == GL_POINTS) {
@@ -14097,7 +14099,7 @@ PGLDEF void glDrawElementsInstancedBaseInstance(GLenum mode, GLsizei count, GLen
 		return;
 
 	for (GLsizei instance = 0; instance < instancecount; ++instance) {
-		run_pipeline(mode, indices, count, instance, baseinstance, GL_TRUE);
+		run_pipeline(mode, indices, count, instance, baseinstance, type);
 	}
 }
 
