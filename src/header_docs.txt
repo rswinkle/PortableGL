@@ -419,8 +419,11 @@ RENDER TARGETS / FBOs
     glBlendFunci / glBlendFuncSeparatei / glBlendEquationi /
     glBlendEquationSeparatei set blend factors/equations for one draw-buffer
     index (0 .. GL_MAX_DRAW_BUFFERS-1). The non-i calls set all indices.
-    glEnablei/glDisablei/glIsEnabledi support GL_BLEND only. U8 attachments
-    clamp the blend result to [0,1]; float RTs blend in float (unclamped).
+    glEnablei/glDisablei/glIsEnabledi support GL_BLEND only. Fixed-point
+    attachments (window pix_t, FBO U8 Color) clamp the fragment source to [0,1]
+    before the blend factors and equation (including GL_MIN / GL_MAX), and clamp
+    the result on write-back; float RTs blend the raw shader output unclamped.
+    Each draw buffer uses its own attachment's convention in one MRT pass.
     glColorMaski sets RGBA writemask for one draw-buffer index; glColorMask
     sets all. Applied on window pix_t, FBO U8 Color, float RTs, and clears.
     PGL_DISABLE_COLOR_MASK compiles the apply out.

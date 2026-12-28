@@ -1,7 +1,7 @@
 
 static glContext* c;
 
-static vec4 blend_pixel(vec4 src, vec4 dst, int buf);
+static vec4 blend_pixel(vec4 src, vec4 dst, int buf, GLboolean fixed_point);
 static int fragment_processing(int x, int y, float z);
 static void draw_pixel(vec4 cf, int x, int y, float z, int do_frag_processing);
 // MRT-aware: depth/stencil once, then write gl_FragColor or gl_FragData[] to draw buffers
@@ -2185,9 +2185,20 @@ static void draw_triangle_fill(glVertex* v0, glVertex* v1, glVertex* v2, unsigne
 
 // TODO should this be done in colors/integers not vec4/floats?
 // and if it's done in Colors/integers what's the performance difference?
-static vec4 blend_pixel(vec4 src, vec4 dst, int buf)
+//
+// fixed_point selects the numeric range convention of the color attachment:
+// source components (and thus the blend factors/equation, including GL_MIN and
+// GL_MAX) are clamped to [0,1] before blending for fixed-point buffers. Float
+// attachments blend the raw shader output unclamped.
+static vec4 blend_pixel(vec4 src, vec4 dst, int buf, GLboolean fixed_point)
 {
 	vec4 bc = c->blend_color;
+
+	if (fixed_point) {
+		// dst is stored in [0,1] already; src may be anything the FS wrote
+		src = clamp_01_v4(src);
+	}
+
 	float i = MIN(src.w, 1-dst.w); // in colors this would be min(src.a, 255-dst.a)/255
 
 	// only initializing to get rid of "possibly uninitialized warning"
@@ -2610,7 +2621,7 @@ static void draw_pixel_fb(glFramebuffer* fb, vec4 cf, int x, int y)
 	dest_color = PIXEL_TO_COLOR(dst);
 
 	if (c->blend[0]) {
-		src_color = v4_to_Color(clamp_01_v4(blend_pixel(cf, COLOR_TO_VEC4(dest_color), 0)));
+		src_color = v4_to_Color(clamp_01_v4(blend_pixel(cf, COLOR_TO_VEC4(dest_color), 0, GL_TRUE)));
 	} else {
 		cf = clamp_01_v4(cf);
 		src_color = VEC4_TO_COLOR(cf);
@@ -2644,7 +2655,7 @@ static void draw_pixel_color_rt(pglColorRT* rt, vec4 cf, int x, int y, int buf)
 			       nc > 1 ? p[1] : 0.f,
 			       nc > 2 ? p[2] : 0.f,
 			       nc > 3 ? p[3] : 1.f);
-			cf = blend_pixel(cf, dst, buf);
+			cf = blend_pixel(cf, dst, buf, GL_FALSE);
 		}
 #ifndef PGL_DISABLE_COLOR_MASK
 		GLboolean* wm = c->color_writemask[buf];
@@ -2665,7 +2676,7 @@ static void draw_pixel_color_rt(pglColorRT* rt, vec4 cf, int x, int y, int buf)
 	Color dest_color = *dest_loc;
 	Color src_color;
 	if (c->blend[buf]) {
-		src_color = v4_to_Color(clamp_01_v4(blend_pixel(cf, COLOR_TO_VEC4(dest_color), buf)));
+		src_color = v4_to_Color(clamp_01_v4(blend_pixel(cf, COLOR_TO_VEC4(dest_color), buf, GL_TRUE)));
 	} else {
 		cf = clamp_01_v4(cf);
 		src_color = VEC4_TO_COLOR(cf);
