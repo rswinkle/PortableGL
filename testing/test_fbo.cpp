@@ -1346,6 +1346,229 @@ void test_fbo_float_blend(int argc, char** argv, void* data)
 	glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
 }
 
+// One color to both attachments. Used to compare U8 and float blend range.
+static void fbo_mrt_range_fs(float* fs_input, Shader_Builtins* builtins, void* uniforms)
+{
+	PGL_UNUSED(fs_input);
+	vec4 c = *(vec4*)uniforms;
+	builtins->gl_FragData[0] = c;
+	builtins->gl_FragData[1] = c;
+}
+
+// Left: U8 attachment. Right: float attachment.
+// Above 70% of the height, red > 1 is drawn green. The window itself clamps,
+// so that band is how a stored value past 1 shows up in the golden.
+static void fbo_mrt_range_vis_fs(float* fs_input, Shader_Builtins* builtins, void* uniforms)
+{
+	PGL_UNUSED(fs_input);
+	fbo_mrt_uniforms* u = (fbo_mrt_uniforms*)uniforms;
+	float x = builtins->gl_FragCoord.x;
+	float y = builtins->gl_FragCoord.y;
+	vec4 t = (x < (float)WIDTH * 0.5f) ? texture2D(u->tex0, 0.5f, 0.5f)
+	                                    : texture2D(u->tex1, 0.5f, 0.5f);
+	if (y > (float)HEIGHT * 0.7f && t.x > 1.05f)
+		builtins->gl_FragColor = make_v4(0.f, 1.f, 0.f, 1.f);
+	else
+		builtins->gl_FragColor = make_v4(clamp_01(t.x), t.y, t.z, 1.f);
+}
+
+// Replace one attachment through GL_ONE, GL_ZERO. The other is masked off.
+// Values are inside [0, 1], so this does not depend on the pre-blend clamp.
+static void fbo_mrt_range_seed(GLuint prog, vec4 color, int buf)
+{
+	glColorMaski(0, GL_FALSE, GL_FALSE, GL_FALSE, GL_FALSE);
+	glColorMaski(1, GL_FALSE, GL_FALSE, GL_FALSE, GL_FALSE);
+	glColorMaski((GLuint)buf, GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
+	glEnable(GL_BLEND);
+	glBlendEquation(GL_FUNC_ADD);
+	glBlendFunc(GL_ONE, GL_ZERO);
+	glUseProgram(prog);
+	pglSetUniform(&color);
+	glDrawArrays(GL_TRIANGLES, 0, 3);
+	glColorMaski(0, GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
+	glColorMaski(1, GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
+}
+
+// U8 and RGBA32F attachments get the same shader color.
+// GL 3.3 core 4.1.7: clamp source, destination, and factors to [0, 1] before
+// the blend equation when the color buffer is fixed-point. Do not clamp a
+// floating-point color buffer.
+//
+// The golden is the SUBTRACT draw of source (2, 0.5, 0.25, 1) over dest 0.5.
+// Left red is 0.5, because the U8 source was clamped to 1 before 1 - 0.5.
+// The upper right is green, because the float attachment kept red 1.5.
+void test_fbo_mrt_blend_range(int argc, char** argv, void* data)
+{
+	PGL_UNUSED(argc);
+	PGL_UNUSED(argv);
+	PGL_UNUSED(data);
+
+	const int sz = 8;
+	vec4 zero  = { 0.f, 0.f, 0.f, 0.f };
+	vec4 dst05 = { 0.5f, 0.5f, 0.5f, 0.5f };
+	vec4 one1  = { 1.f, 0.5f, 0.25f, 1.f };
+	vec4 two1  = { 2.f, 0.5f, 0.25f, 1.f };
+	vec4 blue  = { 0.f, 0.f, 1.f, 1.f };
+	const float u8 = 1.f / 255.f;
+
+	Color* px = fbo_alloc_texels(sz, sz);
+	GLuint fixed = fbo_make_color_tex(px, sz, sz);
+
+	GLuint flt;
+	glGenTextures(1, &flt);
+	glBindTexture(GL_TEXTURE_2D, flt);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+	glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA32F, sz, sz, 0, GL_RGBA, GL_FLOAT, NULL);
+
+	GLuint fbo;
+	glGenFramebuffers(1, &fbo);
+	glBindFramebuffer(GL_FRAMEBUFFER, fbo);
+	glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, fixed, 0);
+	glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT1, GL_TEXTURE_2D, flt, 0);
+	GLenum bufs[2] = { GL_COLOR_ATTACHMENT0, GL_COLOR_ATTACHMENT1 };
+	glDrawBuffers(2, bufs);
+	PGL_EXPECT(glCheckFramebufferStatus(GL_FRAMEBUFFER) == GL_FRAMEBUFFER_COMPLETE,
+	           "mrt blend-range FBO complete");
+	glViewport(0, 0, sz, sz);
+
+	GLuint prog = pglCreateProgram(fbo_identity_vs, fbo_mrt_range_fs, 0, NULL, GL_FALSE);
+	glUseProgram(prog);
+	GLuint vbo;
+	glGenBuffers(1, &vbo);
+	glBindBuffer(GL_ARRAY_BUFFER, vbo);
+	float cover[] = {
+		-1.f, -1.f, 0.f,
+		 3.f, -1.f, 0.f,
+		-1.f,  3.f, 0.f,
+	};
+	glBufferData(GL_ARRAY_BUFFER, sizeof(cover), cover, GL_STATIC_DRAW);
+	glEnableVertexAttribArray(0);
+	glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 0, 0);
+
+	vec4 c0a, c0b, c1a, c1b;
+
+	/* Blend off. The U8 write already clamps, so 2 and 1 store the same pixel. */
+	glDisable(GL_BLEND);
+	pglSetUniform(&two1);
+	glDrawArrays(GL_TRIANGLES, 0, 3);
+	c0a = texelFetch2D(fixed, sz / 2, sz / 2, 0);
+	c1a = texelFetch2D(flt, sz / 2, sz / 2, 0);
+	pglSetUniform(&one1);
+	glDrawArrays(GL_TRIANGLES, 0, 3);
+	c0b = texelFetch2D(fixed, sz / 2, sz / 2, 0);
+	c1b = texelFetch2D(flt, sz / 2, sz / 2, 0);
+	PGL_EXPECT(fbo_near4(c0a, c0b.x, c0b.y, c0b.z, c0b.w, u8),
+	           "fixed no-blend stores 2 and 1 as the same pixel");
+	PGL_EXPECT(!fbo_near4(c0a, 2.f, 0.5f, 0.25f, 1.f, 0.1f),
+	           "fixed no-blend did not keep raw 2");
+	PGL_EXPECT(fbo_near4(c1a, 2.f, 0.5f, 0.25f, 1.f, 1e-4f),
+	           "float no-blend keeps raw 2");
+	PGL_EXPECT(fbo_near4(c1b, 1.f, 0.5f, 0.25f, 1.f, 1e-4f),
+	           "float no-blend keeps raw 1");
+
+	/* GL_MAX against 0. Result clamp hides this on U8; float keeps 2 and 1. */
+	fbo_mrt_range_seed(prog, zero, 0);
+	fbo_mrt_range_seed(prog, zero, 1);
+	glBlendEquation(GL_MAX);
+	glBlendFunc(GL_ONE, GL_ONE);
+	pglSetUniform(&two1);
+	glDrawArrays(GL_TRIANGLES, 0, 3);
+	c0a = texelFetch2D(fixed, sz / 2, sz / 2, 0);
+	c1a = texelFetch2D(flt, sz / 2, sz / 2, 0);
+	fbo_mrt_range_seed(prog, zero, 0);
+	fbo_mrt_range_seed(prog, zero, 1);
+	pglSetUniform(&one1);
+	glDrawArrays(GL_TRIANGLES, 0, 3);
+	c0b = texelFetch2D(fixed, sz / 2, sz / 2, 0);
+	c1b = texelFetch2D(flt, sz / 2, sz / 2, 0);
+	PGL_EXPECT(fbo_near4(c0a, c0b.x, c0b.y, c0b.z, c0b.w, u8),
+	           "fixed MAX of 2 and of 1 match against 0");
+	PGL_EXPECT(fbo_near4(c1a, 2.f, 0.5f, 0.25f, 1.f, 1e-4f),
+	           "float MAX keeps raw 2");
+	PGL_EXPECT(fbo_near4(c1b, 1.f, 0.5f, 0.25f, 1.f, 1e-4f),
+	           "float MAX keeps raw 1");
+
+	/*
+	 * GL_FUNC_SUBTRACT, SRC_ALPHA, ONE, dest 0.5, alpha 1.
+	 * Clamping the source first makes source 2 match source 1 on U8:
+	 * (1, 0.5, 0.25) - 0.5 = (0.5, 0, -0.25) → stored (0.5, 0, 0, 0.5).
+	 * Without that clamp, 2 - 0.5 = 1.5 and the write stores red 1.
+	 * Float keeps 1.5 and 0.5.
+	 */
+	fbo_mrt_range_seed(prog, dst05, 0);
+	fbo_mrt_range_seed(prog, dst05, 1);
+	glBlendEquation(GL_FUNC_SUBTRACT);
+	glBlendFunc(GL_SRC_ALPHA, GL_ONE);
+	pglSetUniform(&two1);
+	glDrawArrays(GL_TRIANGLES, 0, 3);
+	c0a = texelFetch2D(fixed, sz / 2, sz / 2, 0);
+	c1a = texelFetch2D(flt, sz / 2, sz / 2, 0);
+	fbo_mrt_range_seed(prog, dst05, 0);
+	fbo_mrt_range_seed(prog, dst05, 1);
+	glBlendEquation(GL_FUNC_SUBTRACT);
+	glBlendFunc(GL_SRC_ALPHA, GL_ONE);
+	pglSetUniform(&one1);
+	glDrawArrays(GL_TRIANGLES, 0, 3);
+	c0b = texelFetch2D(fixed, sz / 2, sz / 2, 0);
+	c1b = texelFetch2D(flt, sz / 2, sz / 2, 0);
+	PGL_EXPECT(fbo_near4(c0a, c0b.x, c0b.y, c0b.z, c0b.w, u8),
+	           "fixed SUBTRACT clamps src (2 == 1)");
+	/* U8 attachments are 8-bit even in an RGB565 build, but COLOR_TO_VEC4
+	   divides by the window channel max there, so this absolute value is
+	   only meaningful for an 8888 window. */
+#if PGL_BITDEPTH == 32
+	PGL_EXPECT(fbo_near4(c0a, 0.5f, 0.f, 0.f, 0.5f, u8),
+	           "fixed SUBTRACT of src 2 stores red 0.5");
+#endif
+	PGL_EXPECT(fbo_near4(c1a, 1.5f, 0.f, -0.25f, 0.5f, 1e-4f),
+	           "float SUBTRACT keeps raw 2");
+	PGL_EXPECT(fbo_near4(c1b, 0.5f, 0.f, -0.25f, 0.5f, 1e-4f),
+	           "float SUBTRACT of in-range 1");
+
+	/* Mask on buffer 0 must not apply to the float attachment. */
+	fbo_mrt_range_seed(prog, blue, 0);
+	fbo_mrt_range_seed(prog, blue, 1);
+	glColorMaski(0, GL_TRUE, GL_FALSE, GL_FALSE, GL_TRUE);
+	glBlendEquation(GL_FUNC_ADD);
+	glBlendFunc(GL_ONE, GL_ZERO);
+	pglSetUniform(&two1);
+	glDrawArrays(GL_TRIANGLES, 0, 3);
+	c0a = texelFetch2D(fixed, sz / 2, sz / 2, 0);
+	c1a = texelFetch2D(flt, sz / 2, sz / 2, 0);
+	PGL_EXPECT(fabsf(c0a.y) <= u8 && fabsf(c0a.z - 1.f) <= u8,
+	           "fixed mask kept G/B");
+	PGL_EXPECT(fbo_near4(c1a, 2.f, 0.5f, 0.25f, 1.f, 1e-4f),
+	           "float mask not leaked");
+	glColorMaski(0, GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
+
+	/*
+	 * Picture of that SUBTRACT draw, not of GL_MAX. Both attachments are
+	 * re-seeded to 0.5 and source 2 is subtracted once, so the left half is
+	 * the U8 result and the right half is the float result.
+	 */
+	fbo_mrt_range_seed(prog, dst05, 0);
+	fbo_mrt_range_seed(prog, dst05, 1);
+	glBlendEquation(GL_FUNC_SUBTRACT);
+	glBlendFunc(GL_SRC_ALPHA, GL_ONE);
+	pglSetUniform(&two1);
+	glDrawArrays(GL_TRIANGLES, 0, 3);
+
+	glDisable(GL_BLEND);
+	glBindFramebuffer(GL_FRAMEBUFFER, 0);
+	glViewport(0, 0, WIDTH, HEIGHT);
+	glClearColor(0.15f, 0.15f, 0.15f, 1.f);
+	glClear(GL_COLOR_BUFFER_BIT);
+	GLuint vis = pglCreateProgram(fbo_identity_vs, fbo_mrt_range_vis_fs, 0, NULL, GL_FALSE);
+	glUseProgram(vis);
+	fbo_mrt_uniforms vu = { fixed, flt };
+	pglSetUniform(&vu);
+	glBufferData(GL_ARRAY_BUFFER, sizeof(s_quad_pts), s_quad_pts, GL_STATIC_DRAW);
+	glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
+
+	free(px);
+}
+
 // Per-attachment ClearBufferfv / ClearNamedFramebufferfv (COLOR 0 vs 1).
 void test_fbo_clear_buffer(int argc, char** argv, void* data)
 {

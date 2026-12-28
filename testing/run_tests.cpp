@@ -264,6 +264,7 @@ pgl_test test_suite[] =
 	{ "fbo_blend_i", test_fbo_blend_i, 0 },
 	{ "fbo_colormask_i", test_fbo_colormask_i, 0 },
 	{ "fbo_float_blend", test_fbo_float_blend, 0 },
+	{ "fbo_mrt_blend_range", test_fbo_mrt_blend_range, 0 },
 	{ "fbo_clear_buffer", test_fbo_clear_buffer, 0 },
 
 	// Mipmap / LOD / Grad (see notes/mipmap_tests.md)
