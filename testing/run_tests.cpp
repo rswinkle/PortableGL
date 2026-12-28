@@ -39,6 +39,7 @@ glContext the_Context;
 #  include "stencil.cpp"
 # endif
 # include "zbuf_test.cpp"
+# include "polygon_offset.c"
 #endif
 #include "primitives.cpp"
 #include "test_edges.cpp"
@@ -179,6 +180,8 @@ pgl_test test_suite[] =
 	{ "zbuf_depthon_greater", zbuf_test, 2 },
 	{ "zbuf_depthon_fliprange", zbuf_test, 3 },
 	{ "zbuf_depthon_maskoff", zbuf_test, 4 },
+
+	{ "polygon_offset", polygon_offset },
 #endif
 	{ "primitives_test", primitives_test },
 
