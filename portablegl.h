@@ -4080,18 +4080,18 @@ typedef struct glContext
 	GLenum blend_eqA[GL_MAX_DRAW_BUFFERS];
 	GLenum cull_mode;
 	GLenum front_face;
-	GLenum poly_mode_front;
-	GLenum poly_mode_back;
+	// 3.3 core: one mode for both faces. glPolygonMode accepts only GL_FRONT_AND_BACK.
+	GLenum poly_mode;
 	GLenum depth_func;
 	GLenum point_spr_origin;
 	GLenum provoking_vert;
 
 	GLfloat poly_factor;
 	GLfloat poly_units;
-	// units added in integer depth steps while a polygon-offset primitive
-	// is rasterizing. 0 when offset is off for the current primitive.
-	// 24-bit window z is finer than a float ulp near 1, so this is not
-	// folded into the float offset.
+	// units added in integer depth steps for the current draw. Set once in
+	// run_pipeline from the polygon mode and its offset enable. 0 for points,
+	// lines, and when that enable is off. 24-bit window z is finer than a
+	// float ulp near 1, so this is not folded into the float offset.
 	GLfloat poly_units_bias;
 	GLboolean poly_offset_on;
 
@@ -4112,8 +4112,7 @@ typedef struct glContext
 	GLfloat depth_range_near;
 	GLfloat depth_range_far;
 
-	draw_triangle_func draw_triangle_front;
-	draw_triangle_func draw_triangle_back;
+	draw_triangle_func draw_triangle;
 
 	// I don't think it's actualy worth ifdef'ing all the depth buffer
 	// stuff for PGL_NO_DEPTH_NO_STENCIL. Arguably it wasn't worth it
@@ -7884,7 +7883,19 @@ static void run_pipeline(GLenum mode, const GLvoid* indices, GLsizei count, GLsi
 	} else if (mode == GL_LINES || mode == GL_LINE_STRIP || mode == GL_LINE_LOOP) {
 		pgl_assemble_lines(mode, count);
 	} else if (mode == GL_TRIANGLES || mode == GL_TRIANGLE_STRIP || mode == GL_TRIANGLE_FAN) {
+		// One mode for the whole draw, so the units bias is too. Points and
+		// lines above never take a polygon offset.
+		int offset_on = GL_FALSE;
+		if (c->poly_mode == GL_POINT) {
+			offset_on = c->poly_offset_pt;
+		} else if (c->poly_mode == GL_LINE) {
+			offset_on = c->poly_offset_line;
+		} else {
+			offset_on = c->poly_offset_fill;
+		}
+		pgl_use_poly_offset(offset_on);
 		pgl_assemble_tris(mode, count);
+		pgl_use_poly_offset(GL_FALSE);
 	}
 }
 
@@ -8360,10 +8371,7 @@ static void pgl_raster_tris(pgl_tri* tris, int n)
 			((t->meta & PGL_EDGE_V1) ? 2u : 0u) |
 			((t->meta & PGL_EDGE_V2) ? 4u : 0u);
 		c->builtins.gl_FrontFacing = (t->meta & PGL_FRONT_BIT) ? GL_TRUE : GL_FALSE;
-		if (t->meta & PGL_FRONT_BIT)
-			c->draw_triangle_front(v0, v1, v2, provoke);
-		else
-			c->draw_triangle_back(v0, v1, v2, provoke);
+		c->draw_triangle(v0, v1, v2, provoke);
 	}
 }
 
@@ -8721,7 +8729,6 @@ static void draw_thick_line(vec3 hp1, vec3 hp2, float w1, float w2, float* v1_ou
 	//printf("%f %f %f %f   =\n", i_x1, i_y1, i_x2, i_y2);
 	//printf("%f %f %f %f   x_min etc\n", x_min, x_max, y_min, y_max);
 
-	// TODO should be done for each fragment, after poly_offset is added?
 	z1 = rsw_mapf(z1, -1.0f, 1.0f, c->depth_range_near, c->depth_range_far);
 	z2 = rsw_mapf(z2, -1.0f, 1.0f, c->depth_range_near, c->depth_range_far);
 
@@ -9321,8 +9328,7 @@ static void draw_triangle_point(glVertex* v0, glVertex* v1,  glVertex* v2, unsig
 	hp[2] = v4_to_v3h(v2->screen_space);
 
 	float poly_offset = 0;
-	pgl_use_poly_offset(c->poly_offset_pt);
-	if (c->poly_offset_pt) {
+	if (c->poly_offset_on) {
 		poly_offset = calc_poly_offset(hp[0], hp[1], hp[2]);
 	}
 
@@ -9333,7 +9339,6 @@ static void draw_triangle_point(glVertex* v0, glVertex* v1,  glVertex* v2, unsig
 	for (int i=0; i<3; ++i) {
 		draw_point(vert[i], poly_offset);
 	}
-	pgl_use_poly_offset(GL_FALSE);
 }
 
 static void draw_triangle_line(glVertex* v0, glVertex* v1,  glVertex* v2, unsigned int provoke)
@@ -9355,8 +9360,7 @@ static void draw_triangle_line(glVertex* v0, glVertex* v1,  glVertex* v2, unsign
 	float w2 = v2->screen_space.w;
 
 	float poly_offset = 0;
-	pgl_use_poly_offset(c->poly_offset_line);
-	if (c->poly_offset_line) {
+	if (c->poly_offset_on) {
 		poly_offset = calc_poly_offset(hp0, hp1, hp2);
 	}
 
@@ -9381,7 +9385,6 @@ static void draw_triangle_line(glVertex* v0, glVertex* v1,  glVertex* v2, unsign
 			draw_thick_line(hp2, hp0, w2, w0, v2->vs_out, v0->vs_out, provoke, poly_offset);
 		}
 	}
-	pgl_use_poly_offset(GL_FALSE);
 }
 
 // Factor term of polygon offset, in window z. Units are applied later as
@@ -9542,7 +9545,7 @@ static void draw_triangle_fill(glVertex* v0, glVertex* v1, glVertex* v2, unsigne
 	// TODO even worth calculating or just some constant?
 	float poly_offset = 0;
 
-	if (c->poly_offset_fill) {
+	if (c->poly_offset_on) {
 		poly_offset = calc_poly_offset(hp0, hp1, hp2);
 	}
 
@@ -9633,9 +9636,6 @@ static void draw_triangle_fill(glVertex* v0, glVertex* v1, glVertex* v2, unsigne
 	int fragdepth_or_discard = c->programs.a[c->cur_program].fragdepth_or_discard;
 	Shader_Builtins builtins;
 
-	// After the early returns, so a degenerate triangle does not leave units on.
-	pgl_use_poly_offset(c->poly_offset_fill);
-
 	for (int iy = y_min; iy<iy_max; ++iy) {
 		int py = (iy << PGL_SUBPIXEL_BITS) + (PGL_SUBPIXEL_SCALE / 2);
 
@@ -9705,7 +9705,6 @@ static void draw_triangle_fill(glVertex* v0, glVertex* v1, glVertex* v2, unsigne
 			}
 		}
 	}
-	pgl_use_poly_offset(GL_FALSE);
 }
 
 
@@ -12293,8 +12292,7 @@ PGLDEF GLboolean init_glContext(glContext* context, pix_t** back, GLsizei w, GLs
 	}
 	c->depth_func = GL_LESS;
 	c->line_smooth = GL_FALSE;
-	c->poly_mode_front = GL_FILL;
-	c->poly_mode_back = GL_FILL;
+	c->poly_mode = GL_FILL;
 	c->point_spr_origin = GL_UPPER_LEFT;
 
 	c->poly_factor = 0.0f;
@@ -12311,8 +12309,7 @@ PGLDEF GLboolean init_glContext(glContext* context, pix_t** back, GLsizei w, GLs
 	c->unpack_alignment = 4;
 	c->pack_alignment = 4;
 
-	c->draw_triangle_front = draw_triangle_fill;
-	c->draw_triangle_back = draw_triangle_fill;
+	c->draw_triangle = draw_triangle_fill;
 
 	c->error = GL_NO_ERROR;
 #ifndef PGL_UNSAFE
@@ -14612,8 +14609,9 @@ PGLDEF void glGetIntegerv(GLenum pname, GLint* data)
 	case GL_MAX_DEBUG_MESSAGE_LENGTH: data[0] = PGL_MAX_DEBUG_MESSAGE_LENGTH; break;
 
 	case GL_POLYGON_MODE:
-		data[0] = c->poly_mode_front;
-		data[1] = c->poly_mode_back;
+		// Two values, always the same. Core profile dropped separate front/back modes.
+		data[0] = c->poly_mode;
+		data[1] = c->poly_mode;
 		break;
 
 	case GL_VIEWPORT:
@@ -14691,51 +14689,18 @@ PGLDEF void glFrontFace(GLenum mode)
 
 PGLDEF void glPolygonMode(GLenum face, GLenum mode)
 {
-	// TODO only support FRONT_AND_BACK like OpenGL 3/4 and OpenGL ES 2/3 ...
-	// or keep support for FRONT and BACK like OpenGL 1 and 2?
-	// Make final decision before version 1.0.0
-	PGL_ERR(((face != GL_FRONT && face != GL_BACK && face != GL_FRONT_AND_BACK) ||
-	         (mode != GL_POINT && mode != GL_LINE && mode != GL_FILL)), GL_INVALID_ENUM);
+	// 3.3 core accepts only GL_FRONT_AND_BACK.
+	PGL_ERR((face != GL_FRONT_AND_BACK ||
+	         (mode != GL_POINT && mode != GL_LINE && mode != GL_FILL)),
+	        GL_INVALID_ENUM);
 
+	c->poly_mode = mode;
 	if (mode == GL_POINT) {
-		if (face == GL_FRONT) {
-			c->poly_mode_front = mode;
-			c->draw_triangle_front = draw_triangle_point;
-		} else if (face == GL_BACK) {
-			c->poly_mode_back = mode;
-			c->draw_triangle_back = draw_triangle_point;
-		} else {
-			c->poly_mode_front = mode;
-			c->poly_mode_back = mode;
-			c->draw_triangle_front = draw_triangle_point;
-			c->draw_triangle_back = draw_triangle_point;
-		}
+		c->draw_triangle = draw_triangle_point;
 	} else if (mode == GL_LINE) {
-		if (face == GL_FRONT) {
-			c->poly_mode_front = mode;
-			c->draw_triangle_front = draw_triangle_line;
-		} else if (face == GL_BACK) {
-			c->poly_mode_back = mode;
-			c->draw_triangle_back = draw_triangle_line;
-		} else {
-			c->poly_mode_front = mode;
-			c->poly_mode_back = mode;
-			c->draw_triangle_front = draw_triangle_line;
-			c->draw_triangle_back = draw_triangle_line;
-		}
-	} else  {
-		if (face == GL_FRONT) {
-			c->poly_mode_front = mode;
-			c->draw_triangle_front = draw_triangle_fill;
-		} else if (face == GL_BACK) {
-			c->poly_mode_back = mode;
-			c->draw_triangle_back = draw_triangle_fill;
-		} else {
-			c->poly_mode_front = mode;
-			c->poly_mode_back = mode;
-			c->draw_triangle_front = draw_triangle_fill;
-			c->draw_triangle_back = draw_triangle_fill;
-		}
+		c->draw_triangle = draw_triangle_line;
+	} else {
+		c->draw_triangle = draw_triangle_fill;
 	}
 }
 

@@ -105,12 +105,12 @@ pgl_test test_suite[] =
 	{ "cull_front_on_CW_front", front_back_culling, 4 },
 	{ "cull_front_and_back", front_back_culling, 5 },
 
-	{ "front_pnt_back_fill", front_back_culling, 6 },
-	{ "front_fill_back_pnt", front_back_culling, 7 },
-	{ "front_line_back_fill", front_back_culling, 8 },
-	{ "front_fill_back_line", front_back_culling, 9 },
-	{ "front_line_back_point", front_back_culling, 10 },
-	{ "front_line_back_point_CW", front_back_culling, 11 },
+	{ "polymode_point", front_back_culling, 6 },
+	{ "polymode_line", front_back_culling, 7 },
+	{ "polymode_point_cull_on", front_back_culling, 8 },
+	{ "polymode_line_cull_on", front_back_culling, 9 },
+	{ "polymode_point_cull_on_CW_front", front_back_culling, 10 },
+	{ "polymode_line_cull_on_CW_front", front_back_culling, 11 },
 
 	{ "clip_xy_fill", clip_xy, 0 },
 	{ "clip_xy_line", clip_xy, 1 },

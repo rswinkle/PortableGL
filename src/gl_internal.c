@@ -407,7 +407,19 @@ static void run_pipeline(GLenum mode, const GLvoid* indices, GLsizei count, GLsi
 	} else if (mode == GL_LINES || mode == GL_LINE_STRIP || mode == GL_LINE_LOOP) {
 		pgl_assemble_lines(mode, count);
 	} else if (mode == GL_TRIANGLES || mode == GL_TRIANGLE_STRIP || mode == GL_TRIANGLE_FAN) {
+		// One mode for the whole draw, so the units bias is too. Points and
+		// lines above never take a polygon offset.
+		int offset_on = GL_FALSE;
+		if (c->poly_mode == GL_POINT) {
+			offset_on = c->poly_offset_pt;
+		} else if (c->poly_mode == GL_LINE) {
+			offset_on = c->poly_offset_line;
+		} else {
+			offset_on = c->poly_offset_fill;
+		}
+		pgl_use_poly_offset(offset_on);
 		pgl_assemble_tris(mode, count);
+		pgl_use_poly_offset(GL_FALSE);
 	}
 }
 
@@ -883,10 +895,7 @@ static void pgl_raster_tris(pgl_tri* tris, int n)
 			((t->meta & PGL_EDGE_V1) ? 2u : 0u) |
 			((t->meta & PGL_EDGE_V2) ? 4u : 0u);
 		c->builtins.gl_FrontFacing = (t->meta & PGL_FRONT_BIT) ? GL_TRUE : GL_FALSE;
-		if (t->meta & PGL_FRONT_BIT)
-			c->draw_triangle_front(v0, v1, v2, provoke);
-		else
-			c->draw_triangle_back(v0, v1, v2, provoke);
+		c->draw_triangle(v0, v1, v2, provoke);
 	}
 }
 
@@ -1843,8 +1852,7 @@ static void draw_triangle_point(glVertex* v0, glVertex* v1,  glVertex* v2, unsig
 	hp[2] = v4_to_v3h(v2->screen_space);
 
 	float poly_offset = 0;
-	pgl_use_poly_offset(c->poly_offset_pt);
-	if (c->poly_offset_pt) {
+	if (c->poly_offset_on) {
 		poly_offset = calc_poly_offset(hp[0], hp[1], hp[2]);
 	}
 
@@ -1855,7 +1863,6 @@ static void draw_triangle_point(glVertex* v0, glVertex* v1,  glVertex* v2, unsig
 	for (int i=0; i<3; ++i) {
 		draw_point(vert[i], poly_offset);
 	}
-	pgl_use_poly_offset(GL_FALSE);
 }
 
 static void draw_triangle_line(glVertex* v0, glVertex* v1,  glVertex* v2, unsigned int provoke)
@@ -1877,8 +1884,7 @@ static void draw_triangle_line(glVertex* v0, glVertex* v1,  glVertex* v2, unsign
 	float w2 = v2->screen_space.w;
 
 	float poly_offset = 0;
-	pgl_use_poly_offset(c->poly_offset_line);
-	if (c->poly_offset_line) {
+	if (c->poly_offset_on) {
 		poly_offset = calc_poly_offset(hp0, hp1, hp2);
 	}
 
@@ -1903,7 +1909,6 @@ static void draw_triangle_line(glVertex* v0, glVertex* v1,  glVertex* v2, unsign
 			draw_thick_line(hp2, hp0, w2, w0, v2->vs_out, v0->vs_out, provoke, poly_offset);
 		}
 	}
-	pgl_use_poly_offset(GL_FALSE);
 }
 
 // Factor term of polygon offset, in window z. Units are applied later as
@@ -2064,7 +2069,7 @@ static void draw_triangle_fill(glVertex* v0, glVertex* v1, glVertex* v2, unsigne
 	// TODO even worth calculating or just some constant?
 	float poly_offset = 0;
 
-	if (c->poly_offset_fill) {
+	if (c->poly_offset_on) {
 		poly_offset = calc_poly_offset(hp0, hp1, hp2);
 	}
 
@@ -2155,9 +2160,6 @@ static void draw_triangle_fill(glVertex* v0, glVertex* v1, glVertex* v2, unsigne
 	int fragdepth_or_discard = c->programs.a[c->cur_program].fragdepth_or_discard;
 	Shader_Builtins builtins;
 
-	// After the early returns, so a degenerate triangle does not leave units on.
-	pgl_use_poly_offset(c->poly_offset_fill);
-
 	for (int iy = y_min; iy<iy_max; ++iy) {
 		int py = (iy << PGL_SUBPIXEL_BITS) + (PGL_SUBPIXEL_SCALE / 2);
 
@@ -2227,7 +2229,6 @@ static void draw_triangle_fill(glVertex* v0, glVertex* v1, glVertex* v2, unsigne
 			}
 		}
 	}
-	pgl_use_poly_offset(GL_FALSE);
 }
 
 

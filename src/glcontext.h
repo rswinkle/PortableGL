@@ -98,18 +98,18 @@ typedef struct glContext
 	GLenum blend_eqA[GL_MAX_DRAW_BUFFERS];
 	GLenum cull_mode;
 	GLenum front_face;
-	GLenum poly_mode_front;
-	GLenum poly_mode_back;
+	// 3.3 core: one mode for both faces. glPolygonMode accepts only GL_FRONT_AND_BACK.
+	GLenum poly_mode;
 	GLenum depth_func;
 	GLenum point_spr_origin;
 	GLenum provoking_vert;
 
 	GLfloat poly_factor;
 	GLfloat poly_units;
-	// units added in integer depth steps while a polygon-offset primitive
-	// is rasterizing. 0 when offset is off for the current primitive.
-	// 24-bit window z is finer than a float ulp near 1, so this is not
-	// folded into the float offset.
+	// units added in integer depth steps for the current draw. Set once in
+	// run_pipeline from the polygon mode and its offset enable. 0 for points,
+	// lines, and when that enable is off. 24-bit window z is finer than a
+	// float ulp near 1, so this is not folded into the float offset.
 	GLfloat poly_units_bias;
 	GLboolean poly_offset_on;
 
@@ -130,8 +130,7 @@ typedef struct glContext
 	GLfloat depth_range_near;
 	GLfloat depth_range_far;
 
-	draw_triangle_func draw_triangle_front;
-	draw_triangle_func draw_triangle_back;
+	draw_triangle_func draw_triangle;
 
 	// I don't think it's actualy worth ifdef'ing all the depth buffer
 	// stuff for PGL_NO_DEPTH_NO_STENCIL. Arguably it wasn't worth it

@@ -47,29 +47,28 @@ void front_back_culling(int argc, char** argv, void* data)
 			glCullFace(GL_FRONT_AND_BACK);
 			break;
 		case 6:
-			// front = point, back = fill
-			glPolygonMode(GL_FRONT, GL_POINT);
+			glPolygonMode(GL_FRONT_AND_BACK, GL_POINT);
 			break;
 		case 7:
-			// front = fill, back = point
-			glPolygonMode(GL_BACK, GL_POINT);
+			glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
 			break;
 		case 8:
-			// front = LINE, back = fill
-			glPolygonMode(GL_FRONT, GL_LINE);
+			glEnable(GL_CULL_FACE);
+			glPolygonMode(GL_FRONT_AND_BACK, GL_POINT);
 			break;
 		case 9:
-			// front = fill, back = line
-			glPolygonMode(GL_BACK, GL_LINE);
+			glEnable(GL_CULL_FACE);
+			glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
 			break;
 		case 10:
-			glPolygonMode(GL_FRONT, GL_LINE);
-			glPolygonMode(GL_BACK, GL_POINT);
+			glEnable(GL_CULL_FACE);
+			glFrontFace(GL_CW);
+			glPolygonMode(GL_FRONT_AND_BACK, GL_POINT);
 			break;
 		case 11:
+			glEnable(GL_CULL_FACE);
 			glFrontFace(GL_CW);
-			glPolygonMode(GL_FRONT, GL_LINE);
-			glPolygonMode(GL_BACK, GL_POINT);
+			glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
 			break;
 		default:
 			break;

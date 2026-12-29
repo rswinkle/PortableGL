@@ -267,8 +267,7 @@ PGLDEF GLboolean init_glContext(glContext* context, pix_t** back, GLsizei w, GLs
 	}
 	c->depth_func = GL_LESS;
 	c->line_smooth = GL_FALSE;
-	c->poly_mode_front = GL_FILL;
-	c->poly_mode_back = GL_FILL;
+	c->poly_mode = GL_FILL;
 	c->point_spr_origin = GL_UPPER_LEFT;
 
 	c->poly_factor = 0.0f;
@@ -285,8 +284,7 @@ PGLDEF GLboolean init_glContext(glContext* context, pix_t** back, GLsizei w, GLs
 	c->unpack_alignment = 4;
 	c->pack_alignment = 4;
 
-	c->draw_triangle_front = draw_triangle_fill;
-	c->draw_triangle_back = draw_triangle_fill;
+	c->draw_triangle = draw_triangle_fill;
 
 	c->error = GL_NO_ERROR;
 #ifndef PGL_UNSAFE
@@ -2586,8 +2584,9 @@ PGLDEF void glGetIntegerv(GLenum pname, GLint* data)
 	case GL_MAX_DEBUG_MESSAGE_LENGTH: data[0] = PGL_MAX_DEBUG_MESSAGE_LENGTH; break;
 
 	case GL_POLYGON_MODE:
-		data[0] = c->poly_mode_front;
-		data[1] = c->poly_mode_back;
+		// Two values, always the same. Core profile dropped separate front/back modes.
+		data[0] = c->poly_mode;
+		data[1] = c->poly_mode;
 		break;
 
 	case GL_VIEWPORT:
@@ -2665,51 +2664,18 @@ PGLDEF void glFrontFace(GLenum mode)
 
 PGLDEF void glPolygonMode(GLenum face, GLenum mode)
 {
-	// TODO only support FRONT_AND_BACK like OpenGL 3/4 and OpenGL ES 2/3 ...
-	// or keep support for FRONT and BACK like OpenGL 1 and 2?
-	// Make final decision before version 1.0.0
-	PGL_ERR(((face != GL_FRONT && face != GL_BACK && face != GL_FRONT_AND_BACK) ||
-	         (mode != GL_POINT && mode != GL_LINE && mode != GL_FILL)), GL_INVALID_ENUM);
+	// 3.3 core accepts only GL_FRONT_AND_BACK.
+	PGL_ERR((face != GL_FRONT_AND_BACK ||
+	         (mode != GL_POINT && mode != GL_LINE && mode != GL_FILL)),
+	        GL_INVALID_ENUM);
 
+	c->poly_mode = mode;
 	if (mode == GL_POINT) {
-		if (face == GL_FRONT) {
-			c->poly_mode_front = mode;
-			c->draw_triangle_front = draw_triangle_point;
-		} else if (face == GL_BACK) {
-			c->poly_mode_back = mode;
-			c->draw_triangle_back = draw_triangle_point;
-		} else {
-			c->poly_mode_front = mode;
-			c->poly_mode_back = mode;
-			c->draw_triangle_front = draw_triangle_point;
-			c->draw_triangle_back = draw_triangle_point;
-		}
+		c->draw_triangle = draw_triangle_point;
 	} else if (mode == GL_LINE) {
-		if (face == GL_FRONT) {
-			c->poly_mode_front = mode;
-			c->draw_triangle_front = draw_triangle_line;
-		} else if (face == GL_BACK) {
-			c->poly_mode_back = mode;
-			c->draw_triangle_back = draw_triangle_line;
-		} else {
-			c->poly_mode_front = mode;
-			c->poly_mode_back = mode;
-			c->draw_triangle_front = draw_triangle_line;
-			c->draw_triangle_back = draw_triangle_line;
-		}
-	} else  {
-		if (face == GL_FRONT) {
-			c->poly_mode_front = mode;
-			c->draw_triangle_front = draw_triangle_fill;
-		} else if (face == GL_BACK) {
-			c->poly_mode_back = mode;
-			c->draw_triangle_back = draw_triangle_fill;
-		} else {
-			c->poly_mode_front = mode;
-			c->poly_mode_back = mode;
-			c->draw_triangle_front = draw_triangle_fill;
-			c->draw_triangle_back = draw_triangle_fill;
-		}
+		c->draw_triangle = draw_triangle_line;
+	} else {
+		c->draw_triangle = draw_triangle_fill;
 	}
 }
 
