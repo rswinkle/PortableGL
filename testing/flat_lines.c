@@ -119,7 +119,7 @@ void flat_line_provoke(int num, char** argv, void* data)
 	PGL_UNUSED(argv);
 	PGL_UNUSED(data);
 
-	prog = pglCreateProgram(flat_line_vs, flat_line_fs, 4, interp, GL_FALSE);
+	prog = pglCreateProgram(flat_line_vs, flat_line_fs, 4, interp, PGL_NONE);
 	glUseProgram(prog);
 	glGenBuffers(1, &buf);
 	glBindBuffer(GL_ARRAY_BUFFER, buf);

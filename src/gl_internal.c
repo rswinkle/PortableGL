@@ -3,9 +3,9 @@ static glContext* c;
 
 static vec4 blend_pixel(vec4 src, vec4 dst, int buf, GLboolean fixed_point);
 static int fragment_processing(int x, int y, float z);
-static void draw_pixel(vec4 cf, int x, int y, float z, int do_frag_processing);
+static void draw_pixel(vec4 cf, int x, int y, float z, GLbitfield fragdepth_or_discard);
 // MRT-aware: depth/stencil once, then write gl_FragColor or gl_FragData[] to draw buffers
-static void draw_fragment(Shader_Builtins* b, int x, int y, int do_frag_processing);
+static void draw_fragment(Shader_Builtins* b, int x, int y, GLbitfield fragdepth_or_discard);
 static void run_pipeline(GLenum mode, const GLvoid* indices, GLsizei count, GLsizei instance, GLuint base_instance, GLenum use_elems_type);
 
 static float calc_poly_offset(vec3 hp0, vec3 hp1, vec3 hp2);
@@ -2066,7 +2066,6 @@ static void draw_triangle_fill(glVertex* v0, glVertex* v1, glVertex* v2, unsigne
 
 	pgl_setup_tri_mip_grad(v0, v1, v2, hp0, hp1, hp2);
 
-	// TODO even worth calculating or just some constant?
 	float poly_offset = 0;
 
 	if (c->poly_offset_on) {
@@ -2760,7 +2759,7 @@ static void draw_pixel_color_rt(pglColorRT* rt, vec4 cf, int x, int y, int buf)
 }
 
 // TODO not used anymore?
-static void draw_pixel(vec4 cf, int x, int y, float z, int do_frag_processing)
+static void draw_pixel(vec4 cf, int x, int y, float z, GLbitfield do_frag_processing)
 {
 	if (do_frag_processing && !fragment_processing(x, y, z)) {
 		return;
@@ -2785,9 +2784,16 @@ static void draw_pixel(vec4 cf, int x, int y, float z, int do_frag_processing)
 // After FS: one depth/stencil test, then write all active draw buffers.
 // Default FB: gl_FragColor → pix_t back_buffer.
 // FBO: gl_FragColor / gl_FragData[i] → pglColorRT (U8 Color or float).
-static void draw_fragment(Shader_Builtins* b, int x, int y, int do_frag_processing)
+static void draw_fragment(Shader_Builtins* b, int x, int y, GLbitfield fragdepth_or_discard)
 {
-	if (do_frag_processing && !fragment_processing(x, y, b->gl_FragDepth)) {
+	float z = b->gl_FragDepth;
+	// Spec clamps a shader-written gl_FragDepth before the depth test.
+	// A discard-only shader leaves the rasterizer depth, including an
+	// out-of-range polygon offset, for the units step to clamp.
+	if (fragdepth_or_discard & PGL_FRAGDEPTH) {
+		z = clamp_01(z);
+	}
+	if (fragdepth_or_discard && !fragment_processing(x, y, z)) {
 		return;
 	}
 

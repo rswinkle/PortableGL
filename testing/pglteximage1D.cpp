@@ -74,7 +74,7 @@ void test_pglteximage1D(int argc, char** argv, void* data)
 	glVertexAttribPointer(2, 1, GL_FLOAT, GL_FALSE, 0, 0);
 
 
-	GLuint texture_shader = pglCreateProgram(pgl_t1d_replace_vs, pgl_t1d_replace_fs, 1, smooth, GL_FALSE);
+	GLuint texture_shader = pglCreateProgram(pgl_t1d_replace_vs, pgl_t1d_replace_fs, 1, smooth, PGL_NONE);
 	glUseProgram(texture_shader);
 	pglSetUniform(&the_uniforms);
 

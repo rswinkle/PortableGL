@@ -80,7 +80,7 @@ int main(int argc, char** argv)
 
 	glEnableVertexAttribArray(0);
 
-	GLuint program = pglCreateProgram(basic_transform_vs, white_fs, 0, NULL, GL_FALSE);
+	GLuint program = pglCreateProgram(basic_transform_vs, white_fs, 0, NULL, PGL_NONE);
 	glUseProgram(program);
 
 	pglSetUniform(&the_uniforms);

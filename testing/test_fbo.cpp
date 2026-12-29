@@ -125,7 +125,7 @@ static GLuint fbo_make_color_tex(Color* px, int w, int h)
 
 static void fbo_draw_solid_fullscreen(vec4 color)
 {
-	GLuint prog = pglCreateProgram(fbo_identity_vs, fbo_solid_fs, 0, NULL, GL_FALSE);
+	GLuint prog = pglCreateProgram(fbo_identity_vs, fbo_solid_fs, 0, NULL, PGL_NONE);
 	glUseProgram(prog);
 	pglSetUniform(&color);
 
@@ -142,7 +142,7 @@ static void fbo_present_tex_inset(GLuint tex)
 {
 	// Textured inset quad on default FB (gray should show around it)
 	GLenum smooth[] = { PGL_SMOOTH, PGL_SMOOTH };
-	GLuint prog = pglCreateProgram(fbo_tex_vs, fbo_tex_fs, 2, smooth, GL_FALSE);
+	GLuint prog = pglCreateProgram(fbo_tex_vs, fbo_tex_fs, 2, smooth, PGL_NONE);
 	glUseProgram(prog);
 	pglSetUniform(&tex);
 
@@ -164,7 +164,7 @@ static void fbo_present_tex_inset(GLuint tex)
 static void fbo_present_tex_fullscreen(GLuint tex)
 {
 	GLenum smooth[] = { PGL_SMOOTH, PGL_SMOOTH };
-	GLuint prog = pglCreateProgram(fbo_tex_vs, fbo_tex_fs, 2, smooth, GL_FALSE);
+	GLuint prog = pglCreateProgram(fbo_tex_vs, fbo_tex_fs, 2, smooth, PGL_NONE);
 	glUseProgram(prog);
 	pglSetUniform(&tex);
 
@@ -282,7 +282,7 @@ void test_fbo_color(int argc, char** argv, void* data)
 		-0.5f, -0.4f, 0.f,
 		 0.5f, -0.4f, 0.f,
 	};
-	GLuint prog = pglCreateProgram(fbo_identity_vs, fbo_solid_fs, 0, NULL, GL_FALSE);
+	GLuint prog = pglCreateProgram(fbo_identity_vs, fbo_solid_fs, 0, NULL, PGL_NONE);
 	glUseProgram(prog);
 	vec4 green = { 0.f, 1.f, 0.f, 1.f };
 	pglSetUniform(&green);
@@ -319,7 +319,7 @@ void test_fbo_y_origin(int argc, char** argv, void* data)
 		// pglSetTexBackBuffer path
 		pglSetTexBackBuffer(tex);
 		glViewport(0, 0, tw, th);
-		GLuint prog = pglCreateProgram(fbo_identity_vs, fbo_y_band_fs, 0, NULL, GL_FALSE);
+		GLuint prog = pglCreateProgram(fbo_identity_vs, fbo_y_band_fs, 0, NULL, PGL_NONE);
 		glUseProgram(prog);
 		GLuint vbo;
 		glGenBuffers(1, &vbo);
@@ -338,7 +338,7 @@ void test_fbo_y_origin(int argc, char** argv, void* data)
 		glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, tex, 0);
 		glViewport(0, 0, tw, th);
 
-		GLuint prog = pglCreateProgram(fbo_identity_vs, fbo_y_band_fs, 0, NULL, GL_FALSE);
+		GLuint prog = pglCreateProgram(fbo_identity_vs, fbo_y_band_fs, 0, NULL, PGL_NONE);
 		glUseProgram(prog);
 		GLuint vbo;
 		glGenBuffers(1, &vbo);
@@ -402,7 +402,7 @@ void test_fbo_depth(int argc, char** argv, void* data)
 		 0.f,   0.5f, 0.f,
 	};
 
-	GLuint prog = pglCreateProgram(fbo_identity_vs, fbo_solid_fs, 0, NULL, GL_FALSE);
+	GLuint prog = pglCreateProgram(fbo_identity_vs, fbo_solid_fs, 0, NULL, PGL_NONE);
 	glUseProgram(prog);
 	GLuint vbo;
 	glGenBuffers(1, &vbo);
@@ -480,7 +480,7 @@ void test_fbo_depth_only(int argc, char** argv, void* data)
 	glClearDepth(1.0);
 	glClear(GL_DEPTH_BUFFER_BIT);
 
-	GLuint prog = pglCreateProgram(fbo_identity_vs, fbo_solid_fs, 0, NULL, GL_FALSE);
+	GLuint prog = pglCreateProgram(fbo_identity_vs, fbo_solid_fs, 0, NULL, PGL_NONE);
 	glUseProgram(prog);
 	vec4 unused = { 1.f, 0.f, 0.f, 1.f };
 	pglSetUniform(&unused);
@@ -512,7 +512,7 @@ void test_fbo_depth_only(int argc, char** argv, void* data)
 	glClear(GL_COLOR_BUFFER_BIT);
 
 	GLenum smooth[] = { PGL_SMOOTH, PGL_SMOOTH };
-	GLuint vis = pglCreateProgram(fbo_tex_vs, fbo_depth_vis_fs, 2, smooth, GL_FALSE);
+	GLuint vis = pglCreateProgram(fbo_tex_vs, fbo_depth_vis_fs, 2, smooth, PGL_NONE);
 	glUseProgram(vis);
 	pglSetUniform(&dtex);
 	GLuint qbo[2];
@@ -609,7 +609,7 @@ void test_fbo_blit_depth(int argc, char** argv, void* data)
 	glEnable(GL_DEPTH_TEST);
 	glClearDepth(1.0);
 	glClear(GL_DEPTH_BUFFER_BIT);
-	GLuint prog = pglCreateProgram(fbo_identity_vs, fbo_solid_fs, 0, NULL, GL_FALSE);
+	GLuint prog = pglCreateProgram(fbo_identity_vs, fbo_solid_fs, 0, NULL, PGL_NONE);
 	glUseProgram(prog);
 	vec4 unused = { 0, 0, 0, 1 };
 	pglSetUniform(&unused);
@@ -692,7 +692,7 @@ void test_fbo_cube_depth(int argc, char** argv, void* data)
 	glDrawBuffer(GL_NONE);
 	glReadBuffer(GL_NONE);
 
-	GLuint prog = pglCreateProgram(fbo_identity_vs, fbo_solid_fs, 0, NULL, GL_FALSE);
+	GLuint prog = pglCreateProgram(fbo_identity_vs, fbo_solid_fs, 0, NULL, PGL_NONE);
 	glUseProgram(prog);
 	vec4 unused = { 0, 0, 0, 1 };
 	pglSetUniform(&unused);
@@ -744,7 +744,7 @@ void test_fbo_cube_depth(int argc, char** argv, void* data)
 	glClear(GL_COLOR_BUFFER_BIT);
 	glDisable(GL_SCISSOR_TEST);
 
-	GLuint vis = pglCreateProgram(fbo_identity_vs, fbo_cube_depth_vis_fs, 0, NULL, GL_FALSE);
+	GLuint vis = pglCreateProgram(fbo_identity_vs, fbo_cube_depth_vis_fs, 0, NULL, PGL_NONE);
 	glUseProgram(vis);
 	fbo_cube_vis_u u = { dtex, { 1.f, 0.f, 0.f } };
 	pglSetUniform(&u);
@@ -893,7 +893,7 @@ void test_fbo_cube_color(int argc, char** argv, void* data)
 	PGL_EXPECT(glGetError() == GL_NO_ERROR, "cube color blit ok");
 
 	glBindFramebuffer(GL_FRAMEBUFFER, 0);
-	GLuint vis = pglCreateProgram(fbo_identity_vs, fbo_cube_color_vis_fs, 0, NULL, GL_FALSE);
+	GLuint vis = pglCreateProgram(fbo_identity_vs, fbo_cube_color_vis_fs, 0, NULL, PGL_NONE);
 	glUseProgram(vis);
 	fbo_cube_color_u u = { cube, { 1.f, 0.f, 0.f } };
 	pglSetUniform(&u);
@@ -1019,7 +1019,7 @@ void test_fbo_mip_color(int argc, char** argv, void* data)
 	glViewport(0, 0, WIDTH, HEIGHT);
 	glClearColor(0.25f, 0.25f, 0.25f, 1.f);
 	glClear(GL_COLOR_BUFFER_BIT);
-	GLuint vis = pglCreateProgram(fbo_identity_vs, fbo_mip_lod_fs, 0, NULL, GL_FALSE);
+	GLuint vis = pglCreateProgram(fbo_identity_vs, fbo_mip_lod_fs, 0, NULL, PGL_NONE);
 	glUseProgram(vis);
 	float cover[] = {
 		-1.f,  1.f, 0.f,
@@ -1085,7 +1085,7 @@ void test_fbo_mrt(int argc, char** argv, void* data)
 		glClearColor(0.f, 0.f, 0.f, 1.f);
 		glClear(GL_COLOR_BUFFER_BIT);
 
-		GLuint prog = pglCreateProgram(fbo_identity_vs, fbo_mrt_fs, 0, NULL, GL_FALSE);
+		GLuint prog = pglCreateProgram(fbo_identity_vs, fbo_mrt_fs, 0, NULL, PGL_NONE);
 		glUseProgram(prog);
 		GLuint vbo;
 		glGenBuffers(1, &vbo);
@@ -1106,7 +1106,7 @@ void test_fbo_mrt(int argc, char** argv, void* data)
 		glClearColor(0.f, 0.f, 0.f, 1.f);
 		glClear(GL_COLOR_BUFFER_BIT);
 
-		GLuint cprog = pglCreateProgram(fbo_identity_vs, fbo_mrt_split_fs, 0, NULL, GL_FALSE);
+		GLuint cprog = pglCreateProgram(fbo_identity_vs, fbo_mrt_split_fs, 0, NULL, PGL_NONE);
 		glUseProgram(cprog);
 		fbo_mrt_uniforms u = { tex0, tex1 };
 		pglSetUniform(&u);
@@ -1159,7 +1159,7 @@ void test_fbo_blend_i(int argc, char** argv, void* data)
 	PGL_EXPECT(glIsEnabledi(GL_BLEND, 0) == GL_TRUE, "blend on draw buffer 0");
 	PGL_EXPECT(glIsEnabledi(GL_BLEND, 1) == GL_FALSE, "blend off draw buffer 1");
 
-	GLuint prog = pglCreateProgram(fbo_identity_vs, fbo_mrt_blend_fs, 0, NULL, GL_FALSE);
+	GLuint prog = pglCreateProgram(fbo_identity_vs, fbo_mrt_blend_fs, 0, NULL, PGL_NONE);
 	glUseProgram(prog);
 	GLuint vbo;
 	glGenBuffers(1, &vbo);
@@ -1184,7 +1184,7 @@ void test_fbo_blend_i(int argc, char** argv, void* data)
 	glViewport(0, 0, WIDTH, HEIGHT);
 	glClearColor(0.f, 0.f, 0.f, 1.f);
 	glClear(GL_COLOR_BUFFER_BIT);
-	GLuint cprog = pglCreateProgram(fbo_identity_vs, fbo_mrt_split_fs, 0, NULL, GL_FALSE);
+	GLuint cprog = pglCreateProgram(fbo_identity_vs, fbo_mrt_split_fs, 0, NULL, PGL_NONE);
 	glUseProgram(cprog);
 	fbo_mrt_uniforms u = { tex0, tex1 };
 	pglSetUniform(&u);
@@ -1229,7 +1229,7 @@ void test_fbo_colormask_i(int argc, char** argv, void* data)
 	glClear(GL_COLOR_BUFFER_BIT);
 	glColorMaski(0, GL_TRUE, GL_FALSE, GL_FALSE, GL_TRUE);
 
-	GLuint prog = pglCreateProgram(fbo_identity_vs, fbo_mrt_white_fs, 0, NULL, GL_FALSE);
+	GLuint prog = pglCreateProgram(fbo_identity_vs, fbo_mrt_white_fs, 0, NULL, PGL_NONE);
 	glUseProgram(prog);
 	GLuint vbo;
 	glGenBuffers(1, &vbo);
@@ -1258,7 +1258,7 @@ void test_fbo_colormask_i(int argc, char** argv, void* data)
 	glViewport(0, 0, WIDTH, HEIGHT);
 	glClearColor(0.f, 0.f, 0.f, 1.f);
 	glClear(GL_COLOR_BUFFER_BIT);
-	GLuint cprog = pglCreateProgram(fbo_identity_vs, fbo_mrt_split_fs, 0, NULL, GL_FALSE);
+	GLuint cprog = pglCreateProgram(fbo_identity_vs, fbo_mrt_split_fs, 0, NULL, PGL_NONE);
 	glUseProgram(cprog);
 	fbo_mrt_uniforms u = { tex0, tex1 };
 	pglSetUniform(&u);
@@ -1310,7 +1310,7 @@ void test_fbo_float_blend(int argc, char** argv, void* data)
 
 	glEnable(GL_BLEND);
 	glBlendFunc(GL_ONE, GL_ONE);
-	GLuint prog = pglCreateProgram(fbo_identity_vs, fbo_solid_fs, 0, NULL, GL_FALSE);
+	GLuint prog = pglCreateProgram(fbo_identity_vs, fbo_solid_fs, 0, NULL, PGL_NONE);
 	glUseProgram(prog);
 	vec4 col = { 0.6f, 0.f, 0.f, 0.6f };
 	pglSetUniform(&col);
@@ -1338,7 +1338,7 @@ void test_fbo_float_blend(int argc, char** argv, void* data)
 	glClearColor(0.15f, 0.15f, 0.15f, 1.f);
 	glClear(GL_COLOR_BUFFER_BIT);
 	/* Left: clamp(tex) → full red if 1.2. Right: green iff R > 1. */
-	GLuint vis = pglCreateProgram(fbo_identity_vs, fbo_float_blend_vis_fs, 0, NULL, GL_FALSE);
+	GLuint vis = pglCreateProgram(fbo_identity_vs, fbo_float_blend_vis_fs, 0, NULL, PGL_NONE);
 	glUseProgram(vis);
 	pglSetUniform(&tex);
 	glBindBuffer(GL_ARRAY_BUFFER, vbo);
@@ -1432,7 +1432,7 @@ void test_fbo_mrt_blend_range(int argc, char** argv, void* data)
 	           "mrt blend-range FBO complete");
 	glViewport(0, 0, sz, sz);
 
-	GLuint prog = pglCreateProgram(fbo_identity_vs, fbo_mrt_range_fs, 0, NULL, GL_FALSE);
+	GLuint prog = pglCreateProgram(fbo_identity_vs, fbo_mrt_range_fs, 0, NULL, PGL_NONE);
 	glUseProgram(prog);
 	GLuint vbo;
 	glGenBuffers(1, &vbo);
@@ -1559,7 +1559,7 @@ void test_fbo_mrt_blend_range(int argc, char** argv, void* data)
 	glViewport(0, 0, WIDTH, HEIGHT);
 	glClearColor(0.15f, 0.15f, 0.15f, 1.f);
 	glClear(GL_COLOR_BUFFER_BIT);
-	GLuint vis = pglCreateProgram(fbo_identity_vs, fbo_mrt_range_vis_fs, 0, NULL, GL_FALSE);
+	GLuint vis = pglCreateProgram(fbo_identity_vs, fbo_mrt_range_vis_fs, 0, NULL, PGL_NONE);
 	glUseProgram(vis);
 	fbo_mrt_uniforms vu = { fixed, flt };
 	pglSetUniform(&vu);
@@ -1620,7 +1620,7 @@ void test_fbo_clear_buffer(int argc, char** argv, void* data)
 	glViewport(0, 0, WIDTH, HEIGHT);
 	glClearColor(0.f, 0.f, 0.f, 1.f);
 	glClear(GL_COLOR_BUFFER_BIT);
-	GLuint cprog = pglCreateProgram(fbo_identity_vs, fbo_mrt_split_fs, 0, NULL, GL_FALSE);
+	GLuint cprog = pglCreateProgram(fbo_identity_vs, fbo_mrt_split_fs, 0, NULL, PGL_NONE);
 	glUseProgram(cprog);
 	fbo_mrt_uniforms u = { tex0, tex1 };
 	pglSetUniform(&u);

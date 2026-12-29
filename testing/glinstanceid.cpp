@@ -69,7 +69,7 @@ void test_instanceid(int argc, char** argv, void* data)
 	glEnableVertexAttribArray(0);
 	glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 0, 0);
 
-	GLuint myshader = pglCreateProgram(glinstanceid_vs, glinstanceid_fs, 0, NULL, GL_FALSE);
+	GLuint myshader = pglCreateProgram(glinstanceid_vs, glinstanceid_fs, 0, NULL, PGL_NONE);
 	glUseProgram(myshader);
 
 	pglSetUniform(&the_uniforms);

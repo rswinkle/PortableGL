@@ -101,17 +101,17 @@ typedef struct glShaderPair
 	//void* uniform;
 	int vs_output_size;
 	GLenum interpolation[GL_MAX_VERTEX_OUTPUT_COMPONENTS];
-	GLboolean use_frag_depth;
+	GLbitfield use_fragdepth_or_discard;
 } glShaderPair;
 
 glShaderPair shader_pairs[NUM_PROGRAMS] =
 {
-	{ texture_replace_instanced_vs, texture_replace_fs, 2, { PGL_SMOOTH2 }, GL_FALSE },
-	{ texture_replace_vs, texture_replace_modulate_fs, 2, { PGL_SMOOTH2 }, GL_FALSE },
+	{ texture_replace_instanced_vs, texture_replace_fs, 2, { PGL_SMOOTH2 }, PGL_NONE },
+	{ texture_replace_vs, texture_replace_modulate_fs, 2, { PGL_SMOOTH2 }, PGL_NONE },
 
 	//gouraud in vertex shader
-	{ texture_ADS_instanced_vs, texture_ADS_fs, 3, { PGL_SMOOTH3 }, GL_FALSE },
-	{ texture_ADS_vs, texture_ADS_modulate_fs, 3, { PGL_SMOOTH3 }, GL_FALSE }
+	{ texture_ADS_instanced_vs, texture_ADS_fs, 3, { PGL_SMOOTH3 }, PGL_NONE },
+	{ texture_ADS_vs, texture_ADS_modulate_fs, 3, { PGL_SMOOTH3 }, PGL_NONE }
 };
 
 enum
@@ -427,7 +427,7 @@ int main(int argc, char** argv)
 	glShaderPair* s;
 	for (int i=0; i<NUM_PROGRAMS; ++i) {
 		s = &shader_pairs[i];
-		my_programs[i] = pglCreateProgram(s->vertex_shader, s->fragment_shader, s->vs_output_size, s->interpolation, s->use_frag_depth);
+		my_programs[i] = pglCreateProgram(s->vertex_shader, s->fragment_shader, s->vs_output_size, s->interpolation, s->use_fragdepth_or_discard);
 		glUseProgram(my_programs[i]);
 		pglSetUniform(&the_uniforms);
 	}

@@ -52,7 +52,7 @@ int main(int argc, char** argv)
 	                    0,    0.5, 0 };
 
 
-	GLuint program = pglCreateProgram(identity_vs, uniform_color_fs, 0, NULL, GL_FALSE);
+	GLuint program = pglCreateProgram(identity_vs, uniform_color_fs, 0, NULL, PGL_NONE);
 	glUseProgram(program);
 
 	My_Uniforms the_uniforms;

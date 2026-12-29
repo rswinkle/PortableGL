@@ -228,11 +228,11 @@ int main(int argc, char** argv)
 
 
 	// TODO add optional normal lines if/when I add them back to opengl_reference version
-	//GLuint myshader = pglCreateProgram(normal_vs, normal_fs, 0, NULL, GL_FALSE);
-	programs[0] = pglCreateProgram(gouraud_vs, gouraud_fs, 3, smooth, GL_FALSE);
+	//GLuint myshader = pglCreateProgram(normal_vs, normal_fs, 0, NULL, PGL_NONE);
+	programs[0] = pglCreateProgram(gouraud_vs, gouraud_fs, 3, smooth, PGL_NONE);
 	glUseProgram(programs[0]);
 	pglSetUniform(&the_uniforms);
-	programs[1] = pglCreateProgram(phong_vs, phong_fs, 3, smooth, GL_FALSE);
+	programs[1] = pglCreateProgram(phong_vs, phong_fs, 3, smooth, PGL_NONE);
 	glUseProgram(programs[1]);
 	pglSetUniform(&the_uniforms);
 

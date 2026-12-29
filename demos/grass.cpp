@@ -126,7 +126,7 @@ int main(int argc, char** argv)
 	glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, 0, 0);
 
 
-	GLuint myshader = pglCreateProgram(grass_vs, simple_color_fs, 0, NULL, GL_FALSE);
+	GLuint myshader = pglCreateProgram(grass_vs, simple_color_fs, 0, NULL, PGL_NONE);
 	glUseProgram(myshader);
 
 	mat4 proj_mat, view_mat;

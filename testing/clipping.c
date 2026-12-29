@@ -280,7 +280,7 @@ void clip_pers_proj(int argc, char** argv, void* data)
 
 	GLenum smooth[] = { PGL_SMOOTH3 };
 	GLenum flat[] = { PGL_FLAT3 };
-	GLuint shader = pglCreateProgram(skybox_vs, skybox_fs, 3, flat, GL_FALSE);
+	GLuint shader = pglCreateProgram(skybox_vs, skybox_fs, 3, flat, PGL_NONE);
 	glUseProgram(shader);
 	pgl_uniforms uniforms;
 	pglSetUniform(&uniforms);

@@ -143,7 +143,7 @@ static void mip_draw_fullscreen_lod(GLuint tex, float lod, frag_func fs)
 	glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, 0, 0);
 
 	GLenum smooth[2] = { PGL_SMOOTH2 };
-	GLuint prog = pglCreateProgram(mip_ident_vs, fs, 2, smooth, GL_FALSE);
+	GLuint prog = pglCreateProgram(mip_ident_vs, fs, 2, smooth, PGL_NONE);
 	glUseProgram(prog);
 
 	mip_lod_uniforms u;
@@ -581,7 +581,7 @@ void test_cube_seamless(int num, char** argv, void* data)
 	glTexImage2D(GL_TEXTURE_CUBE_MAP_POSITIVE_Z, 0, GL_RGBA, 2, 2, 0, GL_RGBA, GL_UNSIGNED_BYTE, pz);
 	glTexImage2D(GL_TEXTURE_CUBE_MAP_NEGATIVE_Z, 0, GL_RGBA, 2, 2, 0, GL_RGBA, GL_UNSIGNED_BYTE, blk);
 
-	GLuint vis = pglCreateProgram(cube_seamless_vs, cube_seamless_fs, 0, NULL, GL_FALSE);
+	GLuint vis = pglCreateProgram(cube_seamless_vs, cube_seamless_fs, 0, NULL, PGL_NONE);
 	glUseProgram(vis);
 	cube_seamless_u u = { cube, { 1.f, 0.f, 1.f } };
 	pglSetUniform(&u);

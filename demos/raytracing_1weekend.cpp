@@ -165,7 +165,7 @@ int main(int argc, char** argv)
 
 	random_scene();
 
-	GLuint shader = pglCreateProgram(normal_vs, raytracer_fs, 0, NULL, GL_FALSE);
+	GLuint shader = pglCreateProgram(normal_vs, raytracer_fs, 0, NULL, PGL_NONE);
 	glUseProgram(shader);
 	pglSetUniform(&the_uniforms);
 

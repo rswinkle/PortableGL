@@ -355,7 +355,7 @@ static void setup_gl(void)
 	glEnableVertexAttribArray(0);
 	glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 0, 0);
 
-	GLuint program = pglCreateProgram(rotate_vs, uniform_color_fs, 0, NULL, GL_FALSE);
+	GLuint program = pglCreateProgram(rotate_vs, uniform_color_fs, 0, NULL, PGL_NONE);
 	glUseProgram(program);
 
 	angle = 0.0f;

@@ -61,7 +61,7 @@ int main(int argc, char** argv)
 	//
 	// However, doing it this way makes the shaders a bit simpler/shorter and matches more closely how
 	// I would do it in real OpenGL.  Compare with ex2.cpp and ex3.c/cpp which actually pass alpha
-	GLuint program = pglCreateProgram(smooth_vs, smooth_fs, 4, smooth, GL_FALSE);
+	GLuint program = pglCreateProgram(smooth_vs, smooth_fs, 4, smooth, PGL_NONE);
 	glUseProgram(program);
 
 	// Also, no uniforms used in these shaders so no need to set any

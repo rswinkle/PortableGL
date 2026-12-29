@@ -149,7 +149,7 @@ int main(int argc, char** argv)
 	glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 0, 0);
 
 	for (int i=0; i<NUM_SHADERS; ++i) {
-		shaders[i] = pglCreateFragProgram(frag_funcs[i], GL_FALSE);
+		shaders[i] = pglCreateFragProgram(frag_funcs[i], PGL_NONE);
 		glUseProgram(shaders[i]);
 
 		pglSetUniform(&the_uniforms);

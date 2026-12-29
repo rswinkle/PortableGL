@@ -133,7 +133,7 @@ int main(int argc, char** argv)
 	// Using this array for both
 	GLenum vs_outs[] = { PGL_SMOOTH2, PGL_SMOOTH3, PGL_SMOOTH4 };
 
-	program = pglCreateProgram(lesson16_vs, lesson16_fs, 9, vs_outs, GL_FALSE);
+	program = pglCreateProgram(lesson16_vs, lesson16_fs, 9, vs_outs, PGL_NONE);
 	glUseProgram(program);
 
 	pglSetUniform(&the_uniforms);

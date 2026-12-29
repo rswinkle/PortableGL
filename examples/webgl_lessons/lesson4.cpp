@@ -194,7 +194,7 @@ int main(int argc, char** argv)
 	glEnableVertexAttribArray(1);
 
 	GLenum smooth[4] = { PGL_SMOOTH4 };
-	GLuint program = pglCreateProgram(smooth_vs, smooth_fs, 4, smooth, GL_FALSE);
+	GLuint program = pglCreateProgram(smooth_vs, smooth_fs, 4, smooth, PGL_NONE);
 	glUseProgram(program);
 
 	pglSetUniform(&the_uniforms);

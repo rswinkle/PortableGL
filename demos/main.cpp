@@ -73,13 +73,13 @@ typedef struct glShaderPair
 	//void* uniform;
 	int vs_output_size;
 	GLenum interpolation[GL_MAX_VERTEX_OUTPUT_COMPONENTS];
-	GLboolean use_frag_depth;
+	GLbitfield use_fragdepth_or_discard;
 } glShaderPair;
 
 glShaderPair shader_pairs[NUM_PROGRAMS] =
 {
-	{ interpolate_vs, interpolate_fs, 3, { PGL_SMOOTH3 }, GL_FALSE },
-	{ texture_replace_vs, texture_replace_fs, 2, { PGL_SMOOTH2 }, GL_FALSE }
+	{ interpolate_vs, interpolate_fs, 3, { PGL_SMOOTH3 }, PGL_NONE },
+	{ texture_replace_vs, texture_replace_fs, 2, { PGL_SMOOTH2 }, PGL_NONE }
 };
 
 
@@ -337,11 +337,11 @@ int main(int argc, char** argv)
 	glShaderPair* s;
 	for (int i=0; i<NUM_PROGRAMS; ++i) {
 		s = &shader_pairs[i];
-		my_programs[i] = pglCreateProgram(s->vertex_shader, s->fragment_shader, s->vs_output_size, s->interpolation, s->use_frag_depth);
+		my_programs[i] = pglCreateProgram(s->vertex_shader, s->fragment_shader, s->vs_output_size, s->interpolation, s->use_fragdepth_or_discard);
 		glUseProgram(my_programs[i]);
 		pglSetUniform(&the_uniforms);
 	}
-	GLuint basic = pglCreateProgram(basic_vs, basic_fs, 0, NULL, GL_FALSE);
+	GLuint basic = pglCreateProgram(basic_vs, basic_fs, 0, NULL, PGL_NONE);
 	glUseProgram(basic);
 	pglSetUniform(&the_uniforms);
 

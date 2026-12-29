@@ -120,7 +120,7 @@ int main(int argc, char** argv)
 
 
 	GLenum vs_outs[] = { PGL_SMOOTH2 };
-	GLuint program = pglCreateProgram(lesson10_vs, lesson10_fs, 2, vs_outs, GL_FALSE);
+	GLuint program = pglCreateProgram(lesson10_vs, lesson10_fs, 2, vs_outs, PGL_NONE);
 	glUseProgram(program);
 
 	pglSetUniform(&the_uniforms);

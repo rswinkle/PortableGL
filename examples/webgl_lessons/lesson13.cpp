@@ -126,11 +126,11 @@ int main(int argc, char** argv)
 	// Using this array for both
 	GLenum vs_outs[] = { PGL_SMOOTH2, PGL_SMOOTH3, PGL_SMOOTH4 };
 
-	GLuint vert_lighting = pglCreateProgram(point_light_per_vertex_vs, point_light_per_vertex_fs, 5, vs_outs, GL_FALSE);
+	GLuint vert_lighting = pglCreateProgram(point_light_per_vertex_vs, point_light_per_vertex_fs, 5, vs_outs, PGL_NONE);
 	glUseProgram(vert_lighting);
 	pglSetUniform(&the_uniforms);
 
-	GLuint frag_lighting = pglCreateProgram(point_light_per_frag_vs, point_light_per_frag_fs, 9, vs_outs, GL_FALSE);
+	GLuint frag_lighting = pglCreateProgram(point_light_per_frag_vs, point_light_per_frag_fs, 9, vs_outs, PGL_NONE);
 	glUseProgram(frag_lighting);
 
 	pglSetUniform(&the_uniforms);

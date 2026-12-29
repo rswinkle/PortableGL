@@ -272,16 +272,16 @@ int main(int argc, char** argv)
 
 	GLenum interpolation[5] = { PGL_SMOOTH3 };
 
-	GLuint basic_shader = pglCreateProgram(basic_transform_vp, uniform_color_fp, 0, NULL, GL_FALSE);
+	GLuint basic_shader = pglCreateProgram(basic_transform_vp, uniform_color_fp, 0, NULL, PGL_NONE);
 	glUseProgram(basic_shader);
 	pglSetUniform(&the_uniforms);
 
-	shaders[0] = pglCreateProgram(gouraud_ads_vp, gouraud_ads_fp, 3, interpolation, GL_FALSE);
+	shaders[0] = pglCreateProgram(gouraud_ads_vp, gouraud_ads_fp, 3, interpolation, PGL_NONE);
 
 	glUseProgram(shaders[0]);
 	pglSetUniform(&the_uniforms);
 
-	shaders[1] = pglCreateProgram(phong_ads_vp, phong_ads_fp, 3, interpolation, GL_FALSE);
+	shaders[1] = pglCreateProgram(phong_ads_vp, phong_ads_fp, 3, interpolation, PGL_NONE);
 	glUseProgram(shaders[1]);
 	pglSetUniform(&the_uniforms);
 

@@ -96,7 +96,7 @@ void test_instancing(int argc, char** argv, void* data)
 	}
 
 	GLenum flat[3] = { PGL_FLAT3 };
-	GLuint myshader = pglCreateProgram(instancing_vs, instancing_fs, 3, flat, GL_FALSE);
+	GLuint myshader = pglCreateProgram(instancing_vs, instancing_fs, 3, flat, PGL_NONE);
 	glUseProgram(myshader);
 
 	// The shader doesn't actually use any uniforms but might as well make

@@ -730,7 +730,7 @@ gears_init(void)
 	GLenum smooth[3] = { PGL_SMOOTH3 };
 
 	/* Create the shader program */
-	program = pglCreateProgram(vertex_shader, fragment_shader, 3, smooth, GL_FALSE);
+	program = pglCreateProgram(vertex_shader, fragment_shader, 3, smooth, PGL_NONE);
 
 	/* Enable the shaders */
 	glUseProgram(program);

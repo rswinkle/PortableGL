@@ -51,7 +51,7 @@ typedef struct glContext
 	GLboolean depth_test;
 	GLboolean line_smooth;
 	GLboolean cull_face;
-	GLboolean fragdepth_or_discard;
+	GLbitfield fragdepth_or_discard; // PGL_NONE/0/false is using neither
 	GLboolean depth_clamp;
 	GLboolean depth_mask;
 	GLboolean blend[GL_MAX_DRAW_BUFFERS];

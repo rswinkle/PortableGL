@@ -205,11 +205,11 @@ int main(int argc, char** argv)
 
 
 
-	GLuint reflection_shader = pglCreateProgram(reflection_vs, reflection_fs, 3, smooth, GL_FALSE);
+	GLuint reflection_shader = pglCreateProgram(reflection_vs, reflection_fs, 3, smooth, PGL_NONE);
 	glUseProgram(reflection_shader);
 	pglSetUniform(&the_uniforms);
 
-	GLuint skybox_shader = pglCreateProgram(skybox_vs, skybox_fs, 3, smooth, GL_FALSE);
+	GLuint skybox_shader = pglCreateProgram(skybox_vs, skybox_fs, 3, smooth, PGL_NONE);
 	glUseProgram(skybox_shader);
 
 	pglSetUniform(&the_uniforms);

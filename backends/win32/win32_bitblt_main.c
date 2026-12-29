@@ -103,7 +103,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR pCmdLine, 
 	glEnableVertexAttribArray(0);
 	glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 0, 0);
 
-	GLuint program = pglCreateProgram(identity_vs, uniform_color_fs, 0, NULL, GL_FALSE);
+	GLuint program = pglCreateProgram(identity_vs, uniform_color_fs, 0, NULL, PGL_NONE);
 	glUseProgram(program);
 
 	My_Uniforms the_uniforms;

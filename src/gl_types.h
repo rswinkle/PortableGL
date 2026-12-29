@@ -537,6 +537,17 @@ enum
 #define GL_FALSE 0
 #define GL_TRUE 1
 
+// Bitmask for pglCreateProgram. PGL_NONE lets the rasterizer do early
+// fragment tests. PGL_DISCARD and PGL_FRAGDEPTH skip them. PGL_FRAGDEPTH
+// also clamps the shader-written depth to [0, 1].
+enum
+{
+	PGL_NONE = 0,
+	PGL_DISCARD = 1 << 0,
+	PGL_FRAGDEPTH = 1 << 1,
+	PGL_DISCARD_AND_FRAGDEPTH = PGL_DISCARD | PGL_FRAGDEPTH
+};
+
 #define GL_STENCIL_BITS 8
 
 // Just GL_STENCIL_BITS of 1's, not an official GL enum/value
@@ -712,7 +723,7 @@ typedef struct glProgram
 	GLsizei vs_output_size;
 	GLenum interpolation[GL_MAX_VERTEX_OUTPUT_COMPONENTS];
 
-	GLboolean fragdepth_or_discard;
+	GLbitfield fragdepth_or_discard;
 
 	GLboolean deleted;
 

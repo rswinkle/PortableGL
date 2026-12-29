@@ -467,7 +467,7 @@ bool    ImGui_ImplPortableGL_CreateDeviceObjects()
 	// smooth out vec2 for uv and vec4 for color
 	GLenum smooth[6] = { PGL_SMOOTH2, PGL_SMOOTH4 };
     // Create shader
-    bd->ShaderHandle = pglCreateProgram(vert_shader, frag_shader, 6, smooth, GL_FALSE);
+    bd->ShaderHandle = pglCreateProgram(vert_shader, frag_shader, 6, smooth, PGL_NONE);
 
 
 	// TODO should just use macro constants

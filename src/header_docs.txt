@@ -249,13 +249,16 @@ as needed:
     // for 2, 3, and 4 components, ie
     // PGL_FLAT3 expands to PGL_FLAT, PGL_FLAT, PGL_FLAT
 
-    // the last parameter is whether the fragment shader writes to
-    // gl_FragDepth or discard. When it is false, PGL may do early
-    // fragment processing (scissor, depth, stencil etc) for a minor
-    // performance boost but canonicaly these happen after the frag
-    // shader
+    // the last parameter is a bitmask: PGL_NONE, PGL_DISCARD,
+    // PGL_FRAGDEPTH, or PGL_DISCARD | PGL_FRAGDEPTH. PGL_NONE lets PGL
+    // do early fragment processing (scissor, depth, stencil) for a minor
+    // performance boost, but canonically these happen after the fragment
+    // shader. Either other bit skips that. PGL_FRAGDEPTH also clamps the
+    // shader-written gl_FragDepth to [0, 1] before the depth test. A shader
+    // that only discards must pass PGL_DISCARD, not PGL_FRAGDEPTH, so a
+    // polygon offset outside [0, 1] is left for the units step to clamp.
     GLenum interpolation[4] = { PGL_SMOOTH4 };
-    GLuint myshader = pglCreateProgram(smooth_vs, smooth_fs, 4, interpolation, GL_FALSE);
+    GLuint myshader = pglCreateProgram(smooth_vs, smooth_fs, 4, interpolation, PGL_NONE);
     glUseProgram(myshader);
 
     // v_color is not actually used since we're using per vert color

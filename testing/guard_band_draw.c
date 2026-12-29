@@ -167,7 +167,7 @@ void guard_band_w_negative(int argc, char** argv, void* data)
 		 0.4f, -0.6f, 1.0f, 1.0f,
 		 0.0f,  0.9f, -1.0f, -1.0f,
 	};
-	GLuint prog = pglCreateProgram(guard_pos_vs, guard_red_fs, 0, NULL, GL_FALSE);
+	GLuint prog = pglCreateProgram(guard_pos_vs, guard_red_fs, 0, NULL, PGL_NONE);
 
 	glUseProgram(prog);
 	guard_draw(GL_TRIANGLES, verts, 4, 3);

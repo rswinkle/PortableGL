@@ -117,14 +117,14 @@ typedef struct shader_pair
 	frag_func fs;
 	int n_interp;
 	GLenum interp[GL_MAX_VERTEX_OUTPUT_COMPONENTS];
-	int use_fragdepth_or_discard;
+	GLbitfield use_fragdepth_or_discard;
 } shader_pair;
 
 #define NUM_PROGRAMS 2
 shader_pair shader_pairs[NUM_PROGRAMS] =
 {
-	{ gouraud_ads_grayscale_vs, gouraud_fs, 3, { PGL_SMOOTH3 }, GL_FALSE },
-	{ phong_vs, phong_ads_grayscale_fs, 3, { PGL_SMOOTH3 }, GL_FALSE }
+	{ gouraud_ads_grayscale_vs, gouraud_fs, 3, { PGL_SMOOTH3 }, PGL_NONE },
+	{ phong_vs, phong_ads_grayscale_fs, 3, { PGL_SMOOTH3 }, PGL_NONE }
 };
 
 GLuint programs[NUM_PROGRAMS];
@@ -207,7 +207,7 @@ int main(int argc, char** argv)
 
 	My_Uniforms the_uniforms;
 
-	GLuint normal_prog = pglCreateProgram(basic_transform_vs, uniform_color_fs, 0, NULL, GL_FALSE);
+	GLuint normal_prog = pglCreateProgram(basic_transform_vs, uniform_color_fs, 0, NULL, PGL_NONE);
 	glUseProgram(normal_prog);
 	pglSetUniform(&the_uniforms);
 

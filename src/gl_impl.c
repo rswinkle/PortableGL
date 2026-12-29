@@ -225,7 +225,7 @@ PGLDEF GLboolean init_glContext(glContext* context, pix_t** back, GLsizei w, GLs
 	c->cull_face = GL_FALSE;
 	c->front_face = GL_CCW;
 	c->depth_test = GL_FALSE;
-	c->fragdepth_or_discard = GL_FALSE;
+	c->fragdepth_or_discard = PGL_NONE;
 	c->depth_clamp = GL_FALSE;
 	c->depth_mask = GL_TRUE;
 	c->logic_ops = GL_FALSE;
@@ -298,7 +298,7 @@ PGLDEF GLboolean init_glContext(glContext* context, pix_t** back, GLsizei w, GLs
 
 	// program 0 is supposed to be undefined but not invalid so I'll
 	// just make it default, no transform, just draws things red
-	glProgram tmp_prog = { default_vs, default_fs, NULL, 0, {0}, GL_FALSE, GL_FALSE };
+	glProgram tmp_prog = { default_vs, default_fs, NULL, 0, {0}, PGL_NONE, GL_FALSE };
 	cvec_push_glProgram(&c->programs, tmp_prog);
 	glUseProgram(0);
 
@@ -2709,7 +2709,7 @@ PGLDEF void glProvokingVertex(GLenum provokeMode)
 
 
 // Shader functions
-PGLDEF GLuint pglCreateProgram(vert_func vertex_shader, frag_func fragment_shader, GLsizei n, GLenum* interpolation, GLboolean fragdepth_or_discard)
+PGLDEF GLuint pglCreateProgram(vert_func vertex_shader, frag_func fragment_shader, GLsizei n, GLenum* interpolation, GLbitfield fragdepth_or_discard)
 {
 	// Using glAttachShader error if shader is not a shader object which
 	// is the closest analog

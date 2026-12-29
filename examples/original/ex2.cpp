@@ -71,7 +71,7 @@ int main(int argc, char** argv)
 	//TODO look into SDL's behavior/options
 	//Note, I can't use SDL2 for my blending because my library has to be self-contained
 	//and fulfill the specs on its own but I should know what SDL2 can do anyway
-	GLuint program = pglCreateProgram(smooth_vs, smooth_fs, 4, smooth, GL_FALSE);
+	GLuint program = pglCreateProgram(smooth_vs, smooth_fs, 4, smooth, PGL_NONE);
 	glUseProgram(program);
 
 	int old_time = 0, new_time=0, counter = 0;

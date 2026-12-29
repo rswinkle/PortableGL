@@ -17,7 +17,7 @@ typedef struct pgl_prog_info
 	frag_func fs;
 	int vs_out_sz;
 	GLenum interp[GL_MAX_VERTEX_OUTPUT_COMPONENTS];
-	GLboolean uses_fragdepth_or_discard;
+	GLbitfield uses_fragdepth_or_discard;
 } pgl_prog_info;
 
 enum {

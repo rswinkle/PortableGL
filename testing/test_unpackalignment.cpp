@@ -95,7 +95,7 @@ void test_unpackalignment(int argc, char** argv, void* data)
 
 
 	GLuint texture_shader;
-	texture_shader = pglCreateProgram(unpack_tex_replace_vs, unpack_tex_replace_fs, 2, smooth, GL_FALSE);
+	texture_shader = pglCreateProgram(unpack_tex_replace_vs, unpack_tex_replace_fs, 2, smooth, PGL_NONE);
 
 	glUseProgram(texture_shader);
 	pglSetUniform(&the_uniforms);

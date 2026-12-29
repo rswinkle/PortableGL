@@ -239,15 +239,15 @@ int main(int argc, char** argv)
 	pglSetUniform(&std_uniforms);
 	*/
 
-	tex_array_shader = pglCreateProgram(tex_array_vs, tex_array_fs, 2, smooth, GL_FALSE);
+	tex_array_shader = pglCreateProgram(tex_array_vs, tex_array_fs, 2, smooth, PGL_NONE);
 	glUseProgram(tex_array_shader);
 	pglSetUniform(&my_uniforms);
 
-	tex_rect_shader = pglCreateProgram(texture_replace_vs, tex_rect_fs, 2, smooth, GL_FALSE);
+	tex_rect_shader = pglCreateProgram(texture_replace_vs, tex_rect_fs, 2, smooth, PGL_NONE);
 	glUseProgram(tex_rect_shader);
 	pglSetUniform(&my_uniforms);
 
-	texture_replace = pglCreateProgram(texture_replace_vs, texture_replace_fs, 2, smooth, GL_FALSE);
+	texture_replace = pglCreateProgram(texture_replace_vs, texture_replace_fs, 2, smooth, PGL_NONE);
 	glUseProgram(texture_replace);
 	pglSetUniform(&my_uniforms);
 

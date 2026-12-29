@@ -250,13 +250,16 @@ as needed:
     // for 2, 3, and 4 components, ie
     // PGL_FLAT3 expands to PGL_FLAT, PGL_FLAT, PGL_FLAT
 
-    // the last parameter is whether the fragment shader writes to
-    // gl_FragDepth or discard. When it is false, PGL may do early
-    // fragment processing (scissor, depth, stencil etc) for a minor
-    // performance boost but canonicaly these happen after the frag
-    // shader
+    // the last parameter is a bitmask: PGL_NONE, PGL_DISCARD,
+    // PGL_FRAGDEPTH, or PGL_DISCARD | PGL_FRAGDEPTH. PGL_NONE lets PGL
+    // do early fragment processing (scissor, depth, stencil) for a minor
+    // performance boost, but canonically these happen after the fragment
+    // shader. Either other bit skips that. PGL_FRAGDEPTH also clamps the
+    // shader-written gl_FragDepth to [0, 1] before the depth test. A shader
+    // that only discards must pass PGL_DISCARD, not PGL_FRAGDEPTH, so a
+    // polygon offset outside [0, 1] is left for the units step to clamp.
     GLenum interpolation[4] = { PGL_SMOOTH4 };
-    GLuint myshader = pglCreateProgram(smooth_vs, smooth_fs, 4, interpolation, GL_FALSE);
+    GLuint myshader = pglCreateProgram(smooth_vs, smooth_fs, 4, interpolation, PGL_NONE);
     glUseProgram(myshader);
 
     // v_color is not actually used since we're using per vert color
@@ -3288,6 +3291,17 @@ enum
 #define GL_FALSE 0
 #define GL_TRUE 1
 
+// Bitmask for pglCreateProgram. PGL_NONE lets the rasterizer do early
+// fragment tests. PGL_DISCARD and PGL_FRAGDEPTH skip them. PGL_FRAGDEPTH
+// also clamps the shader-written depth to [0, 1].
+enum
+{
+	PGL_NONE = 0,
+	PGL_DISCARD = 1 << 0,
+	PGL_FRAGDEPTH = 1 << 1,
+	PGL_DISCARD_AND_FRAGDEPTH = PGL_DISCARD | PGL_FRAGDEPTH
+};
+
 #define GL_STENCIL_BITS 8
 
 // Just GL_STENCIL_BITS of 1's, not an official GL enum/value
@@ -3463,7 +3477,7 @@ typedef struct glProgram
 	GLsizei vs_output_size;
 	GLenum interpolation[GL_MAX_VERTEX_OUTPUT_COMPONENTS];
 
-	GLboolean fragdepth_or_discard;
+	GLbitfield fragdepth_or_discard;
 
 	GLboolean deleted;
 
@@ -4033,7 +4047,7 @@ typedef struct glContext
 	GLboolean depth_test;
 	GLboolean line_smooth;
 	GLboolean cull_face;
-	GLboolean fragdepth_or_discard;
+	GLbitfield fragdepth_or_discard; // PGL_NONE/0/false is using neither
 	GLboolean depth_clamp;
 	GLboolean depth_mask;
 	GLboolean blend[GL_MAX_DRAW_BUFFERS];
@@ -4264,7 +4278,7 @@ typedef struct pgl_prog_info
 	frag_func fs;
 	int vs_out_sz;
 	GLenum interp[GL_MAX_VERTEX_OUTPUT_COMPONENTS];
-	GLboolean uses_fragdepth_or_discard;
+	GLbitfield uses_fragdepth_or_discard;
 } pgl_prog_info;
 
 enum {
@@ -4459,7 +4473,7 @@ PGLDEF void glNamedBufferStorage(GLuint buffer, GLsizeiptr size, const void* dat
 
 
 //shaders
-PGLDEF GLuint pglCreateProgram(vert_func vertex_shader, frag_func fragment_shader, GLsizei n, GLenum* interpolation, GLboolean fragdepth_or_discard);
+PGLDEF GLuint pglCreateProgram(vert_func vertex_shader, frag_func fragment_shader, GLsizei n, GLenum* interpolation, GLbitfield fragdepth_or_discard);
 PGLDEF void glDeleteProgram(GLuint program);
 PGLDEF void glUseProgram(GLuint program);
 
@@ -4627,7 +4641,7 @@ PGLDEF void pglSetTextureSRGB(GLuint texture, GLboolean srgb);
 glVertexAttribPointer(index, size, type, normalized, stride, (void*)(offset))
 
 
-PGLDEF GLuint pglCreateFragProgram(frag_func fragment_shader, GLboolean fragdepth_or_discard);
+PGLDEF GLuint pglCreateFragProgram(frag_func fragment_shader, GLbitfield fragdepth_or_discard);
 
 //TODO
 //pglDrawRect(x, y, w, h)
@@ -7479,9 +7493,9 @@ static glContext* c;
 
 static vec4 blend_pixel(vec4 src, vec4 dst, int buf, GLboolean fixed_point);
 static int fragment_processing(int x, int y, float z);
-static void draw_pixel(vec4 cf, int x, int y, float z, int do_frag_processing);
+static void draw_pixel(vec4 cf, int x, int y, float z, GLbitfield fragdepth_or_discard);
 // MRT-aware: depth/stencil once, then write gl_FragColor or gl_FragData[] to draw buffers
-static void draw_fragment(Shader_Builtins* b, int x, int y, int do_frag_processing);
+static void draw_fragment(Shader_Builtins* b, int x, int y, GLbitfield fragdepth_or_discard);
 static void run_pipeline(GLenum mode, const GLvoid* indices, GLsizei count, GLsizei instance, GLuint base_instance, GLenum use_elems_type);
 
 static float calc_poly_offset(vec3 hp0, vec3 hp1, vec3 hp2);
@@ -9542,7 +9556,6 @@ static void draw_triangle_fill(glVertex* v0, glVertex* v1, glVertex* v2, unsigne
 
 	pgl_setup_tri_mip_grad(v0, v1, v2, hp0, hp1, hp2);
 
-	// TODO even worth calculating or just some constant?
 	float poly_offset = 0;
 
 	if (c->poly_offset_on) {
@@ -10236,7 +10249,7 @@ static void draw_pixel_color_rt(pglColorRT* rt, vec4 cf, int x, int y, int buf)
 }
 
 // TODO not used anymore?
-static void draw_pixel(vec4 cf, int x, int y, float z, int do_frag_processing)
+static void draw_pixel(vec4 cf, int x, int y, float z, GLbitfield do_frag_processing)
 {
 	if (do_frag_processing && !fragment_processing(x, y, z)) {
 		return;
@@ -10261,9 +10274,16 @@ static void draw_pixel(vec4 cf, int x, int y, float z, int do_frag_processing)
 // After FS: one depth/stencil test, then write all active draw buffers.
 // Default FB: gl_FragColor → pix_t back_buffer.
 // FBO: gl_FragColor / gl_FragData[i] → pglColorRT (U8 Color or float).
-static void draw_fragment(Shader_Builtins* b, int x, int y, int do_frag_processing)
+static void draw_fragment(Shader_Builtins* b, int x, int y, GLbitfield fragdepth_or_discard)
 {
-	if (do_frag_processing && !fragment_processing(x, y, b->gl_FragDepth)) {
+	float z = b->gl_FragDepth;
+	// Spec clamps a shader-written gl_FragDepth before the depth test.
+	// A discard-only shader leaves the rasterizer depth, including an
+	// out-of-range polygon offset, for the units step to clamp.
+	if (fragdepth_or_discard & PGL_FRAGDEPTH) {
+		z = clamp_01(z);
+	}
+	if (fragdepth_or_discard && !fragment_processing(x, y, z)) {
 		return;
 	}
 
@@ -12250,7 +12270,7 @@ PGLDEF GLboolean init_glContext(glContext* context, pix_t** back, GLsizei w, GLs
 	c->cull_face = GL_FALSE;
 	c->front_face = GL_CCW;
 	c->depth_test = GL_FALSE;
-	c->fragdepth_or_discard = GL_FALSE;
+	c->fragdepth_or_discard = PGL_NONE;
 	c->depth_clamp = GL_FALSE;
 	c->depth_mask = GL_TRUE;
 	c->logic_ops = GL_FALSE;
@@ -12323,7 +12343,7 @@ PGLDEF GLboolean init_glContext(glContext* context, pix_t** back, GLsizei w, GLs
 
 	// program 0 is supposed to be undefined but not invalid so I'll
 	// just make it default, no transform, just draws things red
-	glProgram tmp_prog = { default_vs, default_fs, NULL, 0, {0}, GL_FALSE, GL_FALSE };
+	glProgram tmp_prog = { default_vs, default_fs, NULL, 0, {0}, PGL_NONE, GL_FALSE };
 	cvec_push_glProgram(&c->programs, tmp_prog);
 	glUseProgram(0);
 
@@ -14734,7 +14754,7 @@ PGLDEF void glProvokingVertex(GLenum provokeMode)
 
 
 // Shader functions
-PGLDEF GLuint pglCreateProgram(vert_func vertex_shader, frag_func fragment_shader, GLsizei n, GLenum* interpolation, GLboolean fragdepth_or_discard)
+PGLDEF GLuint pglCreateProgram(vert_func vertex_shader, frag_func fragment_shader, GLsizei n, GLenum* interpolation, GLbitfield fragdepth_or_discard)
 {
 	// Using glAttachShader error if shader is not a shader object which
 	// is the closest analog
@@ -17371,7 +17391,7 @@ PGLDEF void pglSetTexSRGB(GLenum target, GLboolean srgb)
 
 // Uses default_vs for vertex shader (passes vertex unchanged, no other attributes or outputs)
 // This function is designed to be used with pglDrawFrame(), you don't need it for pglDrawFrame2()
-PGLDEF GLuint pglCreateFragProgram(frag_func fragment_shader, GLboolean fragdepth_or_discard)
+PGLDEF GLuint pglCreateFragProgram(frag_func fragment_shader, GLbitfield fragdepth_or_discard)
 {
 	// Using glAttachShader error if shader is not a shader object which
 	// is the closest analog
@@ -18953,17 +18973,17 @@ PGLDEF void pgl_init_std_shaders(GLuint programs[PGL_NUM_SHADERS])
 {
 	pgl_prog_info std_shaders[PGL_NUM_SHADERS] =
 	{
-		{ pgl_identity_vs, pgl_identity_fs, 0, {0}, GL_FALSE },
-		{ flat_vs, pgl_identity_fs, 0, {0}, GL_FALSE },
-		{ pgl_shaded_vs, pgl_shaded_fs, 4, {PGL_SMOOTH4}, GL_FALSE },
-		{ pgl_dflt_light_vs, pgl_shaded_fs, 4, {PGL_SMOOTH4}, GL_FALSE },
-		{ pgl_pnt_light_diff_vs, pgl_shaded_fs, 4, {PGL_SMOOTH4}, GL_FALSE },
-		{ pgl_tex_rplc_vs, pgl_tex_rplc_fs, 2, {PGL_SMOOTH2}, GL_FALSE },
-		{ pgl_tex_rplc_vs, pgl_tex_modulate_fs, 2, {PGL_SMOOTH2}, GL_FALSE },
-		{ pgl_tex_pnt_light_diff_vs, pgl_tex_pnt_light_diff_fs, 6, {PGL_SMOOTH4, PGL_SMOOTH2}, GL_FALSE },
+		{ pgl_identity_vs, pgl_identity_fs, 0, {0}, PGL_NONE },
+		{ flat_vs, pgl_identity_fs, 0, {0}, PGL_NONE },
+		{ pgl_shaded_vs, pgl_shaded_fs, 4, {PGL_SMOOTH4}, PGL_NONE },
+		{ pgl_dflt_light_vs, pgl_shaded_fs, 4, {PGL_SMOOTH4}, PGL_NONE },
+		{ pgl_pnt_light_diff_vs, pgl_shaded_fs, 4, {PGL_SMOOTH4}, PGL_NONE },
+		{ pgl_tex_rplc_vs, pgl_tex_rplc_fs, 2, {PGL_SMOOTH2}, PGL_NONE },
+		{ pgl_tex_rplc_vs, pgl_tex_modulate_fs, 2, {PGL_SMOOTH2}, PGL_NONE },
+		{ pgl_tex_pnt_light_diff_vs, pgl_tex_pnt_light_diff_fs, 6, {PGL_SMOOTH4, PGL_SMOOTH2}, PGL_NONE },
 
 
-		{ pgl_tex_rplc_vs, pgl_tex_rect_rplc_fs, 2, {PGL_SMOOTH2}, GL_FALSE }
+		{ pgl_tex_rplc_vs, pgl_tex_rect_rplc_fs, 2, {PGL_SMOOTH2}, PGL_NONE }
 	};
 
 	for (int i=0; i<PGL_NUM_SHADERS; i++) {

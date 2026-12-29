@@ -47,7 +47,7 @@ float tris_interp_perf(int frames, int argc, char** argv, void* data)
 	glEnableVertexAttribArray(ATTR_COLOR);
 	pglVertexAttribPointer(ATTR_COLOR, 3, GL_FLOAT, GL_FALSE, sizeof(vert_attribs), sizeof(vec3));
 
-	GLuint myshader = pglCreateProgram(ti_smooth_vs, ti_smooth_fs, 3, smooth, GL_FALSE);
+	GLuint myshader = pglCreateProgram(ti_smooth_vs, ti_smooth_fs, 3, smooth, PGL_NONE);
 	glUseProgram(myshader);
 
 	pglSetUniform(&the_uniforms);

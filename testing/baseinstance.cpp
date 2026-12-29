@@ -102,7 +102,7 @@ void test_baseinstance(int argc, char** argv, void* data)
 	}
 
 	GLenum flat[3] = { PGL_FLAT3 };
-	GLuint myshader = pglCreateProgram(base_instancing_vs, base_instancing_fs, 3, flat, GL_FALSE);
+	GLuint myshader = pglCreateProgram(base_instancing_vs, base_instancing_fs, 3, flat, PGL_NONE);
 	glUseProgram(myshader);
 
 	// The shader doesn't actually use any uniforms but might as well make

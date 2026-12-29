@@ -39,7 +39,7 @@ PGLDEF void pglSetTextureSRGB(GLuint texture, GLboolean srgb);
 glVertexAttribPointer(index, size, type, normalized, stride, (void*)(offset))
 
 
-PGLDEF GLuint pglCreateFragProgram(frag_func fragment_shader, GLboolean fragdepth_or_discard);
+PGLDEF GLuint pglCreateFragProgram(frag_func fragment_shader, GLbitfield fragdepth_or_discard);
 
 //TODO
 //pglDrawRect(x, y, w, h)

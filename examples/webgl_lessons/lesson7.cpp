@@ -248,7 +248,7 @@ int main(int argc, char** argv)
 
 
 	GLenum vs_outs[5] = { PGL_SMOOTH2, PGL_SMOOTH3 };
-	GLuint program = pglCreateProgram(directional_light_vs, directional_light_fs, 5, vs_outs, GL_FALSE);
+	GLuint program = pglCreateProgram(directional_light_vs, directional_light_fs, 5, vs_outs, PGL_NONE);
 	glUseProgram(program);
 
 	pglSetUniform(&the_uniforms);

@@ -168,7 +168,7 @@ PGLDEF void glNamedBufferStorage(GLuint buffer, GLsizeiptr size, const void* dat
 
 
 //shaders
-PGLDEF GLuint pglCreateProgram(vert_func vertex_shader, frag_func fragment_shader, GLsizei n, GLenum* interpolation, GLboolean fragdepth_or_discard);
+PGLDEF GLuint pglCreateProgram(vert_func vertex_shader, frag_func fragment_shader, GLsizei n, GLenum* interpolation, GLbitfield fragdepth_or_discard);
 PGLDEF void glDeleteProgram(GLuint program);
 PGLDEF void glUseProgram(GLuint program);
 

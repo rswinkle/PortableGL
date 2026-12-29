@@ -65,7 +65,7 @@ PGLDEF void pglSetTexSRGB(GLenum target, GLboolean srgb)
 
 // Uses default_vs for vertex shader (passes vertex unchanged, no other attributes or outputs)
 // This function is designed to be used with pglDrawFrame(), you don't need it for pglDrawFrame2()
-PGLDEF GLuint pglCreateFragProgram(frag_func fragment_shader, GLboolean fragdepth_or_discard)
+PGLDEF GLuint pglCreateFragProgram(frag_func fragment_shader, GLbitfield fragdepth_or_discard)
 {
 	// Using glAttachShader error if shader is not a shader object which
 	// is the closest analog
