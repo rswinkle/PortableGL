@@ -273,6 +273,8 @@ PGLDEF GLboolean init_glContext(glContext* context, pix_t** back, GLsizei w, GLs
 
 	c->poly_factor = 0.0f;
 	c->poly_units = 0.0f;
+	c->poly_units_bias = 0.0f;
+	c->poly_offset_on = GL_FALSE;
 
 	c->scissor_lx = 0;
 	c->scissor_ly = 0;

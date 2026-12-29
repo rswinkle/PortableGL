@@ -106,6 +106,12 @@ typedef struct glContext
 
 	GLfloat poly_factor;
 	GLfloat poly_units;
+	// units added in integer depth steps while a polygon-offset primitive
+	// is rasterizing. 0 when offset is off for the current primitive.
+	// 24-bit window z is finer than a float ulp near 1, so this is not
+	// folded into the float offset.
+	GLfloat poly_units_bias;
+	GLboolean poly_offset_on;
 
 	GLint scissor_lx;
 	GLint scissor_ly;

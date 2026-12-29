@@ -23,4 +23,7 @@ than a safety check that papers over broken state or soft-fails and continues.
 You don't necessarily have to build every one, but at least logically check that you're not relying on any code
 that is eliminated in the release build.
 
+*Always use braces for if / else / for / while / do bodies, including single-statement bodies.
+Do not write one-line unbraced control statements.
 
+*Use hard tabs for indentation, spaces for alignment. Tabs should never be anywhere but at the beginning of a line.

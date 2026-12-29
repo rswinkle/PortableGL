@@ -4088,6 +4088,12 @@ typedef struct glContext
 
 	GLfloat poly_factor;
 	GLfloat poly_units;
+	// units added in integer depth steps while a polygon-offset primitive
+	// is rasterizing. 0 when offset is off for the current primitive.
+	// 24-bit window z is finer than a float ulp near 1, so this is not
+	// folded into the float offset.
+	GLfloat poly_units_bias;
+	GLboolean poly_offset_on;
 
 	GLint scissor_lx;
 	GLint scissor_ly;
@@ -7480,6 +7486,8 @@ static void draw_fragment(Shader_Builtins* b, int x, int y, int do_frag_processi
 static void run_pipeline(GLenum mode, const GLvoid* indices, GLsizei count, GLsizei instance, GLuint base_instance, GLenum use_elems_type);
 
 static float calc_poly_offset(vec3 hp0, vec3 hp1, vec3 hp2);
+static void pgl_use_poly_offset(int enabled);
+static float pgl_depth_ulp(float z);
 
 static void draw_triangle_clip(glVertex* v0, glVertex* v1, glVertex* v2,
                                int e0, int e1, int e2,
@@ -7778,8 +7786,8 @@ static void draw_point(glVertex* vert, float poly_offset)
 	float fs_input[GL_MAX_VERTEX_OUTPUT_COMPONENTS];
 
 	vec3 point = v4_to_v3h(vert->screen_space);
-	point.z += poly_offset; // couldn't this put it outside of [-1,1]?
 	point.z = rsw_mapf(point.z, -1.0f, 1.0f, c->depth_range_near, c->depth_range_far);
+	point.z += poly_offset;
 
 	// TODO necessary for non-perspective?
 	//if (c->depth_clamp)
@@ -9313,6 +9321,7 @@ static void draw_triangle_point(glVertex* v0, glVertex* v1,  glVertex* v2, unsig
 	hp[2] = v4_to_v3h(v2->screen_space);
 
 	float poly_offset = 0;
+	pgl_use_poly_offset(c->poly_offset_pt);
 	if (c->poly_offset_pt) {
 		poly_offset = calc_poly_offset(hp[0], hp[1], hp[2]);
 	}
@@ -9324,6 +9333,7 @@ static void draw_triangle_point(glVertex* v0, glVertex* v1,  glVertex* v2, unsig
 	for (int i=0; i<3; ++i) {
 		draw_point(vert[i], poly_offset);
 	}
+	pgl_use_poly_offset(GL_FALSE);
 }
 
 static void draw_triangle_line(glVertex* v0, glVertex* v1,  glVertex* v2, unsigned int provoke)
@@ -9345,6 +9355,7 @@ static void draw_triangle_line(glVertex* v0, glVertex* v1,  glVertex* v2, unsign
 	float w2 = v2->screen_space.w;
 
 	float poly_offset = 0;
+	pgl_use_poly_offset(c->poly_offset_line);
 	if (c->poly_offset_line) {
 		poly_offset = calc_poly_offset(hp0, hp1, hp2);
 	}
@@ -9370,29 +9381,69 @@ static void draw_triangle_line(glVertex* v0, glVertex* v1,  glVertex* v2, unsign
 			draw_thick_line(hp2, hp0, w2, w0, v2->vs_out, v0->vs_out, provoke, poly_offset);
 		}
 	}
+	pgl_use_poly_offset(GL_FALSE);
 }
 
-// TODO make macro or inline?
+// Factor term of polygon offset, in window z. Units are applied later as
+// integer depth steps (or a float ulp): a 24-bit depth code is finer than a
+// float ulp near 1, and z is stored as float until that conversion.
+// m = max(|dz/dx|, |dz/dy|) after glDepthRange. Positive factor increases
+// window z. A reversed range does not flip the sign. The cross product stays
+// finite when an edge is axis-aligned.
 static float calc_poly_offset(vec3 hp0, vec3 hp1, vec3 hp2)
 {
-	float max_depth_slope = 0;
-	float dzxy[6];
-	dzxy[0] = fabsf((hp1.z - hp0.z)/(hp1.x - hp0.x));
-	dzxy[1] = fabsf((hp1.z - hp0.z)/(hp1.y - hp0.y));
-	dzxy[2] = fabsf((hp2.z - hp1.z)/(hp2.x - hp1.x));
-	dzxy[3] = fabsf((hp2.z - hp1.z)/(hp2.y - hp1.y));
-	dzxy[4] = fabsf((hp0.z - hp2.z)/(hp0.x - hp2.x));
-	dzxy[5] = fabsf((hp0.z - hp2.z)/(hp0.y - hp2.y));
+	float z0 = rsw_mapf(hp0.z, -1.0f, 1.0f, c->depth_range_near, c->depth_range_far);
+	float z1 = rsw_mapf(hp1.z, -1.0f, 1.0f, c->depth_range_near, c->depth_range_far);
+	float z2 = rsw_mapf(hp2.z, -1.0f, 1.0f, c->depth_range_near, c->depth_range_far);
+	float x1 = hp1.x - hp0.x, y1 = hp1.y - hp0.y, dz1 = z1 - z0;
+	float x2 = hp2.x - hp0.x, y2 = hp2.y - hp0.y, dz2 = z2 - z0;
+	float nx = y1 * dz2 - dz1 * y2;
+	float ny = dz1 * x2 - x1 * dz2;
+	float nz = x1 * y2 - y1 * x2;
+	float m;
 
-	max_depth_slope = dzxy[0];
-	for (int i=1; i<6; ++i) {
-		if (dzxy[i] > max_depth_slope)
-			max_depth_slope = dzxy[i];
+	if (nz == 0.0f) {
+		return 0.0f;
 	}
+	nx = fabsf(nx / nz);
+	ny = fabsf(ny / nz);
+	m = nx > ny ? nx : ny;
+	return m * c->poly_factor;
+}
 
-#define SMALLEST_INCR 0.000001;
-	return max_depth_slope * c->poly_factor + c->poly_units * SMALLEST_INCR;
-#undef SMALLEST_INCR
+static void pgl_use_poly_offset(int enabled)
+{
+	if (enabled) {
+		c->poly_offset_on = GL_TRUE;
+		c->poly_units_bias = c->poly_units;
+	} else {
+		c->poly_offset_on = GL_FALSE;
+		c->poly_units_bias = 0.0f;
+	}
+}
+
+// One ulp of |z|. Float depth attachments have no integer depth code, so the
+// polygon-offset units term is this spacing instead of one step of PGL_MAX_Z.
+//
+// Binary32 is a sign bit, an 8-bit exponent in bits 23..30, and a 23-bit
+// fraction. fabs drops the sign because the spacing depends only on the
+// magnitude. For a positive normal, adding 1 to those bits is the next larger
+// float, and the difference is one ulp at that magnitude.
+//
+// An all-zero exponent is +0 or a subnormal. Window depth is not generated
+// there. The step used is the smallest positive float (bit pattern 1) minus
+// |z|, which for zero is that smallest float.
+static float pgl_depth_ulp(float z)
+{
+	union { float f; u32 u; } v;
+
+	v.f = fabsf(z);
+	if ((v.u & 0x7f800000u) == 0u) {
+		v.u = 1u;
+	} else {
+		v.u += 1u;
+	}
+	return v.f - fabsf(z);
 }
 
 // Per-triangle constant LOD support (phase 2B): max |Δuv|/|Δxy| over edges.
@@ -9582,6 +9633,9 @@ static void draw_triangle_fill(glVertex* v0, glVertex* v1, glVertex* v2, unsigne
 	int fragdepth_or_discard = c->programs.a[c->cur_program].fragdepth_or_discard;
 	Shader_Builtins builtins;
 
+	// After the early returns, so a degenerate triangle does not leave units on.
+	pgl_use_poly_offset(c->poly_offset_fill);
+
 	for (int iy = y_min; iy<iy_max; ++iy) {
 		int py = (iy << PGL_SUBPIXEL_BITS) + (PGL_SUBPIXEL_SCALE / 2);
 
@@ -9611,8 +9665,8 @@ static void draw_triangle_fill(glVertex* v0, glVertex* v1, glVertex* v2, unsigne
 
 					z = alpha * hp0.z + beta * hp1.z + gamma * hp2.z;
 
+					z = rsw_mapf(z, -1.0f, 1.0f, c->depth_range_near, c->depth_range_far); //TODO move out (ie can I map hp1.z etc.)
 					z += poly_offset;
-					z = rsw_mapf(z, -1.0f, 1.0f, c->depth_range_near, c->depth_range_far); //TODO move out (ie can I map hp1.z etc.)?
 
 					// early testing if shader doesn't use fragdepth or discard
 					if (!fragdepth_or_discard && !fragment_processing(ix, iy, z)) {
@@ -9651,6 +9705,7 @@ static void draw_triangle_fill(glVertex* v0, glVertex* v1, glVertex* v2, unsigne
 			}
 		}
 	}
+	pgl_use_poly_offset(GL_FALSE);
 }
 
 
@@ -10026,6 +10081,9 @@ static int fragment_processing(int x, int y, float z)
 			float* zrow = (float*)c->zbuf.lastrow;
 			float dest_d = zrow[i];
 			float src_d = z;
+			if (c->poly_offset_on) {
+				src_d += c->poly_units_bias * pgl_depth_ulp(z);
+			}
 			// Reuse depth_func with float compares
 			switch (c->depth_func) {
 			case GL_LESS:     depth_result = src_d < dest_d; break;
@@ -10050,7 +10108,21 @@ static int fragment_processing(int x, int y, float z)
 			// I made gl_FragDepth read/write, ie same == to gl_FragCoord.z going into the shader
 			// so I can just always use gl_FragDepth here
 			u32 dest_depth = GET_Z(i);
-			u32 src_depth = z * PGL_MAX_Z;
+			u32 src_depth;
+			if (c->poly_offset_on) {
+				// Unclamped step count. i64 because z * PGL_MAX_Z and units
+				// can be negative or larger than any u32. One clamp after the add.
+				i64 d = (i64)(z * (float)PGL_MAX_Z) + (i64)c->poly_units_bias;
+				if (d < 0) {
+					src_depth = 0;
+				} else if (d > (i64)PGL_MAX_Z) {
+					src_depth = PGL_MAX_Z;
+				} else {
+					src_depth = (u32)d;
+				}
+			} else {
+				src_depth = z * PGL_MAX_Z;
+			}
 
 			depth_result = depthtest(src_depth, dest_depth);
 
@@ -12227,6 +12299,8 @@ PGLDEF GLboolean init_glContext(glContext* context, pix_t** back, GLsizei w, GLs
 
 	c->poly_factor = 0.0f;
 	c->poly_units = 0.0f;
+	c->poly_units_bias = 0.0f;
+	c->poly_offset_on = GL_FALSE;
 
 	c->scissor_lx = 0;
 	c->scissor_ly = 0;
