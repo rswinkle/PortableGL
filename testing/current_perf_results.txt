@@ -1,27 +1,28 @@
-0.101.0-dev
+0.102.0-dev
 ===========
 
+Running 18 tests...
+points_perf: 1349.163 FPS
+pointsize_perf: 2084.202 FPS
+lines_perf: 469.373 FPS
+lines8_perf: 86.133 FPS
+lines16_perf: 42.941 FPS
+triangles_perf: 46.461 FPS
+tri_interp_perf: 49.432 FPS
+tri_clipxy_perf: 1171.303 FPS
+tri_clipz_perf: 283.487 FPS
+tri_clipxyz_perf: 533.903 FPS
+tri_asm_perf: 745.156 FPS
+blend_perf: 396.904 FPS
+tex_nearest_perf: 81.222 FPS
+tex_linear_perf: 51.584 FPS
+drawframe_tex_nearest_perf: 127.861 FPS
+drawframe_tex_linear_perf: 68.371 FPS
+drawgeometry_tex_nearest_perf: 106.496 FPS
+drawgeometry_tex_linear_perf: 59.559 FPS
 
-Running 17 tests...
-points_perf: 1424.501 FPS
-pointsize_perf: 2452.182 FPS
-lines_perf: 502.134 FPS
-lines8_perf: 92.030 FPS
-lines16_perf: 46.468 FPS
-triangles_perf: 47.252 FPS
-tri_interp_perf: 52.029 FPS
-tri_clipxy_perf: 1158.749 FPS
-tri_clipz_perf: 291.269 FPS
-tri_clipxyz_perf: 539.374 FPS
-blend_perf: 432.432 FPS
-tex_nearest_perf: 86.685 FPS
-tex_linear_perf: 57.019 FPS
-drawframe_tex_nearest_perf: 132.556 FPS
-drawframe_tex_linear_perf: 75.171 FPS
-drawgeometry_tex_nearest_perf: 107.250 FPS
-drawgeometry_tex_linear_perf: 62.050 FPS
+real	2m36.227s
+user	2m33.572s
+sys	0m1.057s
 
-real	2m22.696s
-user	2m20.931s
-sys	0m0.667s
 
